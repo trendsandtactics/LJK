@@ -1,0 +1,203 @@
+import { createContext, useContext, useEffect, useState, type PropsWithChildren } from "react";
+import { ArrowUp, Globe, Menu, X } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+
+import { SocialLinks } from "@/components/social-links";
+import { Button } from "@/components/ui/button";
+import { navigation, type Language } from "@/data/website-content";
+
+interface LanguageContextValue {
+  language: Language;
+  setLanguage: (language: Language) => void;
+}
+
+const LanguageContext = createContext<LanguageContextValue | null>(null);
+
+export function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (!context) {
+    throw new Error("useLanguage must be used inside SiteLayout.");
+  }
+  return context;
+}
+
+export function SiteLayout({ children }: PropsWithChildren) {
+  const [language, setLanguage] = useState<Language>("en");
+  const isHome = useRouterState({
+    select: (state) => state.location.pathname === "/",
+  });
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage }}>
+      <div
+        id="top"
+        className="site-shell"
+        data-language={language}
+        data-home={isHome ? "true" : "false"}
+      >
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+      </div>
+    </LanguageContext.Provider>
+  );
+}
+
+const hiddenHeaderRoutes = new Set(["/digital-connect", "/join-it-wing"]);
+const headerNavigation = navigation.filter((item) => !hiddenHeaderRoutes.has(item.to));
+
+function BrandLogo({ className }: { className: string }) {
+  return (
+    <span className={className} aria-hidden="true">
+      <img src="/ljk_logo.webp" alt="" loading="eager" decoding="async" />
+    </span>
+  );
+}
+
+function SiteHeader() {
+  const { language, setLanguage } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const text = (value: { en: string; ta: string }) => value[language];
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  return (
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link
+          to="/"
+          className="brand"
+          aria-label={language === "en" ? "LJK IT Wing home" : "LJK தகவல் தொழில்நுட்ப அணி முகப்பு"}
+          onClick={() => setMenuOpen(false)}
+        >
+          <BrandLogo className="brand__mark" />
+          <span className="brand__text">
+            <strong>{language === "en" ? "IT WING" : "தகவல் தொழில்நுட்ப அணி"}</strong>
+            <small>{language === "en" ? "Latchiya Jananayaka Katchi" : "லட்சிய ஜனநாயகக் கட்சி"}</small>
+          </span>
+        </Link>
+
+        <nav
+          className={`site-nav${menuOpen ? " is-open" : ""}`}
+          aria-label={language === "en" ? "Main navigation" : "முதன்மை வழிசெலுத்தல்"}
+        >
+          {headerNavigation.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              activeOptions={{ exact: item.to === "/" }}
+              activeProps={{ className: "is-active" }}
+              onClick={() => setMenuOpen(false)}
+            >
+              {text(item.label)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="site-header__tools">
+          <div
+            className="language-toggle"
+            role="group"
+            aria-label={language === "en" ? "Language" : "மொழி"}
+          >
+            <Globe className="language-toggle__icon" aria-hidden="true" />
+            <Button
+              type="button"
+              size="sm"
+              variant={language === "en" ? "default" : "ghost"}
+              aria-pressed={language === "en"}
+              onClick={() => setLanguage("en")}
+            >
+              English
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={language === "ta" ? "default" : "ghost"}
+              aria-pressed={language === "ta"}
+              onClick={() => setLanguage("ta")}
+            >
+              தமிழ்
+            </Button>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="mobile-menu-toggle"
+            aria-label={
+              menuOpen
+                ? language === "en"
+                  ? "Close menu"
+                  : "மெனுவை மூடவும்"
+                : language === "en"
+                  ? "Open menu"
+                  : "மெனுவைத் திறக்கவும்"
+            }
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function SiteFooter() {
+  const { language } = useLanguage();
+  const text = (value: { en: string; ta: string }) => value[language];
+
+  return (
+    <footer className="site-footer">
+      <div className="section-inner site-footer__inner">
+        <div className="site-footer__brand">
+          <div className="site-footer__identity">
+            <BrandLogo className="site-footer__mark" />
+            <div>
+              <strong>{language === "en" ? "LJK IT Wing" : "LJK தகவல் தொழில்நுட்ப அணி"}</strong>
+              <span>
+                {language === "en"
+                  ? "Latchiya Jananayaka Katchi · Tamil Nadu"
+                  : "லட்சிய ஜனநாயகக் கட்சி · தமிழ்நாடு"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <nav
+          className="site-footer__links"
+          aria-label={language === "en" ? "Footer navigation" : "அடிக்குறிப்பு வழிசெலுத்தல்"}
+        >
+          {navigation.map((item) => (
+            <Link key={item.to} to={item.to}>
+              {text(item.label)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="site-footer__actions">
+          <SocialLinks className="site-footer__socials" />
+          <a className="site-footer__top" href="#top">
+            <span>{language === "en" ? "Back to top" : "மேலே செல்லுங்கள்"}</span>
+            <ArrowUp aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
