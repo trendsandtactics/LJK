@@ -91,7 +91,12 @@
   --sidebar-ring: oklch(0.72 0.14 78);
   --flag-blue: oklch(0.36 0.14 255);
   --flag-blue-deep: oklch(0.21 0.095 255);
-  --flag-tricolor: linear-gradient(90deg, var(--flag-blue) 0%, var(--accent) 50%, var(--primary) 100%);
+  --flag-tricolor: linear-gradient(
+    90deg,
+    var(--flag-blue) 0%,
+    var(--accent) 50%,
+    var(--primary) 100%
+  );
   --shadow-soft: 0 10px 30px -12px color-mix(in oklch, var(--flag-blue-deep), transparent 86%);
   --shadow-card: 0 16px 38px -18px color-mix(in oklch, var(--flag-blue-deep), transparent 78%);
 }
@@ -542,12 +547,7 @@
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(
-      90deg,
-      oklch(0.96 0.04 82 / 0.28) 0%,
-      transparent 36%,
-      transparent 100%
-    ),
+    linear-gradient(90deg, oklch(0.96 0.04 82 / 0.28) 0%, transparent 36%, transparent 100%),
     linear-gradient(
       180deg,
       oklch(0.98 0.02 83 / 0.14) 0%,
@@ -1077,10 +1077,7 @@
       color-mix(in oklch, var(--flag-blue), transparent 35%) 0%,
       transparent 52%
     ),
-    radial-gradient(
-      oklch(0.98 0.02 83 / 0.07) 1px,
-      transparent 1px
-    ),
+    radial-gradient(oklch(0.98 0.02 83 / 0.07) 1px, transparent 1px),
     linear-gradient(
       145deg,
       var(--flag-blue-deep) 0%,
@@ -1230,10 +1227,7 @@
   position: relative;
   padding-block: clamp(4.25rem, 6.5vw, 5.75rem);
   background:
-    radial-gradient(
-      color-mix(in oklch, var(--foreground), transparent 93%) 1px,
-      transparent 1px
-    ),
+    radial-gradient(color-mix(in oklch, var(--foreground), transparent 93%) 1px, transparent 1px),
     var(--background);
   background-size: 24px 24px;
 }
@@ -1366,10 +1360,7 @@
       color-mix(in oklch, var(--accent), transparent 56%) 0%,
       transparent 44%
     ),
-    radial-gradient(
-      oklch(0.98 0.02 83 / 0.07) 1px,
-      transparent 1px
-    ),
+    radial-gradient(oklch(0.98 0.02 83 / 0.07) 1px, transparent 1px),
     linear-gradient(
       135deg,
       var(--flag-blue-deep) 0%,
@@ -2278,12 +2269,7 @@
   left: 0;
   width: 3px;
   border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    var(--flag-blue) 0%,
-    var(--accent) 52%,
-    var(--primary) 100%
-  );
+  background: linear-gradient(180deg, var(--flag-blue) 0%, var(--accent) 52%, var(--primary) 100%);
 }
 
 .leadership-chapter {
@@ -2458,7 +2444,12 @@
       color-mix(in oklch, var(--accent), transparent 78%) 0%,
       transparent 56%
     ),
-    linear-gradient(155deg, var(--flag-blue-deep) 0%, var(--flag-blue) 68%, var(--flag-blue-deep) 100%);
+    linear-gradient(
+      155deg,
+      var(--flag-blue-deep) 0%,
+      var(--flag-blue) 68%,
+      var(--flag-blue-deep) 100%
+    );
   overflow: hidden;
 }
 
@@ -2607,7 +2598,9 @@
   border-left: 3px solid var(--flag-blue);
   border-radius: var(--radius-md);
   background: var(--muted);
-  transition: border-color 180ms ease, transform 180ms ease;
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
 }
 
 .leadership-secretary__meta-item:hover {
@@ -2769,10 +2762,7 @@
       color-mix(in oklch, var(--primary), transparent 93%) 46%,
       transparent 72%
     ),
-    radial-gradient(
-      color-mix(in oklch, var(--foreground), transparent 92%) 1px,
-      transparent 1px
-    );
+    radial-gradient(color-mix(in oklch, var(--foreground), transparent 92%) 1px, transparent 1px);
   background-size:
     100% 100%,
     14px 14px;
@@ -2836,11 +2826,7 @@
   padding-inline: 0.55rem;
   border-radius: 999px;
   border: 1.5px solid color-mix(in oklch, var(--accent), transparent 10%);
-  background: linear-gradient(
-    145deg,
-    var(--flag-blue) 0%,
-    var(--flag-blue-deep) 100%
-  );
+  background: linear-gradient(145deg, var(--flag-blue) 0%, var(--flag-blue-deep) 100%);
   color: #ffffff;
   font-size: 0.74rem;
   font-weight: 800;
@@ -3404,20 +3390,20 @@
   }
 
   .site-header__inner {
-    min-height: 4rem;
-    padding-block: 0.55rem;
-    gap: 0.55rem;
+    min-height: 4.9rem;
+    padding-block: 0.65rem;
+    gap: 0.6rem;
   }
 
   .brand {
     flex: 1 1 auto;
     min-width: 0;
-    gap: 0.55rem;
+    gap: 0.68rem;
   }
 
   .brand__mark {
-    width: 2.6rem;
-    height: 2.6rem;
+    width: 3.55rem;
+    height: 3.55rem;
   }
 
   .brand__text {
@@ -3425,14 +3411,23 @@
   }
 
   .brand__text strong {
-    font-size: 0.76rem;
+    font-size: 0.98rem;
+    line-height: 1.15;
     overflow-wrap: break-word;
   }
 
   .brand__text small {
-    font-size: 0.64rem;
+    font-size: 0.8rem;
     line-height: 1.25;
     overflow-wrap: break-word;
+  }
+
+  .site-shell[data-language="ta"] .brand__text strong {
+    font-size: 0.88rem;
+  }
+
+  .site-shell[data-language="ta"] .brand__text small {
+    font-size: 0.75rem;
   }
 
   .site-header__tools {
@@ -3445,14 +3440,19 @@
 
   .language-toggle button {
     min-width: 2.85rem;
-    height: 1.75rem;
-    padding-inline: 0.45rem;
-    font-size: 0.7rem;
+    height: 1.85rem;
+    padding-inline: 0.5rem;
+    font-size: 0.74rem;
   }
 
   .site-nav.is-open,
   .site-shell[data-language="ta"] .site-nav.is-open {
     grid-template-columns: 1fr;
+  }
+
+  .site-nav a,
+  .site-shell[data-language="ta"] .site-nav a {
+    font-size: 0.92rem;
   }
 
   .home-banner {
@@ -3705,6 +3705,27 @@
 }
 
 @media (max-width: 380px) {
+  .brand__mark {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .brand__text strong {
+    font-size: 0.9rem;
+  }
+
+  .brand__text small {
+    font-size: 0.74rem;
+  }
+
+  .site-shell[data-language="ta"] .brand__text strong {
+    font-size: 0.82rem;
+  }
+
+  .site-shell[data-language="ta"] .brand__text small {
+    font-size: 0.7rem;
+  }
+
   .home-stats,
   .leadership-hero__stats,
   .home-cta__socials,
@@ -3743,5 +3764,105 @@
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===========================
+   FLAG CURSOR ANIMATION
+   =========================== */
+
+html.flag-cursor-active,
+html.flag-cursor-active * {
+  cursor: none !important;
+}
+
+html.flag-cursor-active
+  input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+html.flag-cursor-active textarea,
+html.flag-cursor-active [contenteditable="true"] {
+  cursor: text !important;
+}
+
+html.flag-cursor-active select {
+  cursor: pointer !important;
+}
+
+.flag-cursor-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.flag-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  z-index: 9999;
+  transition:
+    transform 0.15s ease-out,
+    filter 0.3s ease;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity, filter;
+}
+
+.flag-cursor-dot.normal {
+  filter: drop-shadow(0 0 4px rgba(212, 160, 23, 0.72));
+}
+
+.flag-cursor-dot.hovering {
+  width: 50px;
+  height: 50px;
+  filter: brightness(1.16) drop-shadow(0 0 8px rgba(234, 179, 8, 0.9));
+  transform: translate(-50%, -50%) scale(1.3);
+  animation: flag-hover 1.5s infinite alternate ease-in-out;
+}
+
+.flag-cursor-dot.clicking {
+  transform: translate(-50%, -50%) scale(0.8) rotate(-15deg);
+  filter: brightness(1.35) saturate(1.2) drop-shadow(0 0 10px rgba(250, 204, 21, 0.95));
+  transition: transform 0.1s ease-out;
+}
+
+.flag-cursor-particle {
+  position: fixed;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  z-index: 9998;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 3px rgba(212, 160, 23, 0.7));
+}
+
+.flag-cursor-trail {
+  position: fixed;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  z-index: 9997;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 3px rgba(212, 160, 23, 0.5));
+}
+
+@keyframes flag-hover {
+  0% {
+    transform: translate(-50%, -50%) scale(1.3) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.5) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag-cursor-root {
+    display: none !important;
   }
 }

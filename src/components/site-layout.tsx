@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type PropsWithChildren 
 import { ArrowUp, Globe, Menu, X } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 
+import { FlagCursor } from "@/components/flag-cursor";
 import { SocialLinks } from "@/components/social-links";
 import { Button } from "@/components/ui/button";
 import { navigation, type Language } from "@/data/website-content";
@@ -42,6 +43,7 @@ export function SiteLayout({ children }: PropsWithChildren) {
         <SiteHeader />
         {children}
         <SiteFooter />
+        <FlagCursor />
       </div>
     </LanguageContext.Provider>
   );
