@@ -93,6 +93,7 @@ function SiteHeader() {
         </Link>
 
         <nav
+          id="main-nav"
           className={`site-nav${menuOpen ? " is-open" : ""}`}
           aria-label={language === "en" ? "Main navigation" : "முதன்மை வழிசெலுத்தல்"}
         >
@@ -150,6 +151,7 @@ function SiteHeader() {
                   : "மெனுவைத் திறக்கவும்"
             }
             aria-expanded={menuOpen}
+            aria-controls="main-nav"
             onClick={() => setMenuOpen((open) => !open)}
           >
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}

@@ -1,7 +1,7 @@
 import { useLanguage } from "@/components/site-layout";
 import { socialChannels, type SocialChannelId } from "@/data/website-content";
 
-function SocialIcon({ id }: { id: SocialChannelId }) {
+export function SocialIcon({ id }: { id: SocialChannelId }) {
   switch (id) {
     case "x":
       return (
