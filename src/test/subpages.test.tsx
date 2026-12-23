@@ -195,6 +195,38 @@ describe("Subpages bilingual rendering and accessibility", () => {
       rootEl.querySelector('a[href="https://www.instagram.com/ljkitwing_offl_tn/"]'),
     ).not.toBeNull();
 
+    const copyBtn = rootEl.querySelector(".channel-copy-btn") as HTMLButtonElement | null;
+    expect(copyBtn).not.toBeNull();
+
+    await act(async () => {
+      copyBtn?.click();
+    });
+
+    expect(copyBtn?.textContent).toContain("Copied");
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it("filters leaders by theme on /about-us", async () => {
+    const { container: rootEl, root } = await renderSubpage("/about-us");
+
+    expect(rootEl.querySelectorAll(".leader-card")).toHaveLength(9);
+
+    const justiceBtn = Array.from(rootEl.querySelectorAll(".leaders-filter-pill")).find((btn) =>
+      btn.textContent?.includes("Social Justice"),
+    ) as HTMLButtonElement | undefined;
+    expect(justiceBtn).toBeDefined();
+
+    await act(async () => {
+      justiceBtn?.click();
+    });
+
+    const filteredCount = rootEl.querySelectorAll(".leader-card").length;
+    expect(filteredCount).toBeGreaterThan(0);
+    expect(filteredCount).toBeLessThan(9);
+
     await act(async () => {
       root.unmount();
     });

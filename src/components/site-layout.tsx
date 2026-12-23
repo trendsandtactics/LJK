@@ -4,6 +4,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 
 import { FlagCursor } from "@/components/flag-cursor";
 import { SocialLinks } from "@/components/social-links";
+import { WelcomePopup } from "@/components/welcome-popup";
 import { Button } from "@/components/ui/button";
 import { navigation, type Language } from "@/data/website-content";
 
@@ -40,12 +41,79 @@ export function SiteLayout({ children }: PropsWithChildren) {
         data-language={language}
         data-home={isHome ? "true" : "false"}
       >
+        <ScrollProgressBar />
         <SiteHeader />
         {children}
         <SiteFooter />
+        <BackToTopButton />
+        <WelcomePopup />
         <FlagCursor />
       </div>
     </LanguageContext.Provider>
+  );
+}
+
+function ScrollProgressBar() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setProgress(0);
+        return;
+      }
+      setProgress(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)));
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
+
+  return (
+    <div className="scroll-progress" aria-hidden="true">
+      <div className="scroll-progress__bar" style={{ transform: `scaleX(${progress / 100})` }} />
+    </div>
+  );
+}
+
+function BackToTopButton() {
+  const { language } = useLanguage();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setVisible(window.scrollY > 420);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+  };
+
+  return (
+    <button
+      type="button"
+      className={`back-to-top${visible ? " is-visible" : ""}`}
+      aria-label={language === "en" ? "Back to top" : "மேலே செல்லுங்கள்"}
+      title={language === "en" ? "Back to top" : "மேலே செல்லுங்கள்"}
+      onClick={scrollToTop}
+      tabIndex={visible ? 0 : -1}
+    >
+      <ArrowUp aria-hidden="true" />
+    </button>
   );
 }
 

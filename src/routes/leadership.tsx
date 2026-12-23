@@ -83,6 +83,17 @@ function LeadershipPage() {
                 </div>
               ))}
             </dl>
+
+            <nav
+              className="leadership-hero__jumps"
+              aria-label={language === "en" ? "Jump to section" : "பிரிவுக்குச் செல்லவும்"}
+            >
+              <a href="#leader-journey">{language === "en" ? "Journey" : "பயணம்"}</a>
+              <a href="#leader-milestones">{language === "en" ? "Milestones" : "சாதனைகள்"}</a>
+              <a href="#leader-secretary">
+                {language === "en" ? "State Leadership" : "மாநிலத் தலைமை"}
+              </a>
+            </nav>
           </div>
 
           <figure className="leadership-portrait">
@@ -102,7 +113,11 @@ function LeadershipPage() {
         </div>
       </header>
 
-      <section className="content-section leadership-journey" aria-labelledby="journey-title">
+      <section
+        id="leader-journey"
+        className="content-section leadership-journey"
+        aria-labelledby="journey-title"
+      >
         <div className="section-inner leadership-journey__inner">
           <div className="leadership-journey__aside">
             <p className="eyebrow content-page__eyebrow">{t(leadershipProfile.journeyEyebrow)}</p>
@@ -134,6 +149,7 @@ function LeadershipPage() {
       </section>
 
       <section
+        id="leader-milestones"
         className="activities-section leadership-milestones"
         aria-labelledby="milestones-title"
       >
@@ -168,6 +184,7 @@ function LeadershipPage() {
       </section>
 
       <section
+        id="leader-secretary"
         className="content-section leadership-secretary"
         aria-labelledby="general-secretary-title"
       >

@@ -1,7 +1,10 @@
+import { useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
   Camera,
+  Check,
+  Copy,
   ExternalLink,
   FileText,
   Globe,
@@ -56,6 +59,19 @@ export const Route = createFileRoute("/digital-connect")({
 function DigitalConnectPage() {
   const { language } = useLanguage();
   const t = (text: LocalizedText) => text[language];
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopy = async (id: string, value: string) => {
+    try {
+      await navigator.clipboard?.writeText(value);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts; still give brief feedback.
+    }
+    setCopiedId(id);
+    window.setTimeout(() => {
+      setCopiedId((prev) => (prev === id ? null : prev));
+    }, 1800);
+  };
 
   const socialSection = page.sections[0];
   const websiteSection = page.sections[1];
@@ -145,7 +161,29 @@ function DigitalConnectPage() {
                     </span>
                   </div>
                   <h3>{t(channel.name)}</h3>
-                  <p className="channel-card__handle">{channel.handle}</p>
+                  <div className="channel-card__handle-row">
+                    <p className="channel-card__handle">{channel.handle}</p>
+                    <button
+                      type="button"
+                      className={`channel-copy-btn${copiedId === channel.id ? " is-copied" : ""}`}
+                      aria-label={
+                        language === "en" ? `Copy ${channel.handle}` : `${channel.handle} நகலெடுக்க`
+                      }
+                      onClick={() => handleCopy(channel.id, channel.handle)}
+                    >
+                      {copiedId === channel.id ? (
+                        <>
+                          <Check aria-hidden="true" />
+                          <span>{language === "en" ? "Copied" : "நகலானது"}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy aria-hidden="true" />
+                          <span>{language === "en" ? "Copy" : "நகல்"}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <p className="channel-card__desc">{t(channel.description)}</p>
                   <a
                     href={channel.href}

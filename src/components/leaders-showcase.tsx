@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ArrowRight, Award, Quote, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
@@ -6,6 +7,26 @@ import type { LeadersSectionData, LocalizedText, SiteRoute } from "@/data/websit
 
 function valueFor(text: LocalizedText, language: "en" | "ta") {
   return text[language];
+}
+
+type LeaderFilter = "all" | "courage" | "justice" | "vision";
+
+const filterOptions: { id: LeaderFilter; label: LocalizedText }[] = [
+  { id: "all", label: { en: "All Leaders", ta: "அனைவரும்" } },
+  { id: "courage", label: { en: "Courage & Freedom", ta: "வீரம் & சுதந்திரம்" } },
+  { id: "justice", label: { en: "Social Justice", ta: "சமூக நீதி" } },
+  { id: "vision", label: { en: "Integrity & Youth", ta: "நேர்மை & இளைஞர்" } },
+];
+
+function matchesFilter(themeEn: string, filter: LeaderFilter): boolean {
+  if (filter === "all") return true;
+  const key = themeEn.toLowerCase();
+  if (filter === "courage") return key.includes("courage") || key.includes("sacrifice");
+  if (filter === "justice")
+    return key.includes("justice") || key.includes("worker") || key.includes("puducherry");
+  if (filter === "vision")
+    return key.includes("integrity") || key.includes("youth") || key.includes("dream");
+  return true;
 }
 
 interface LeadersShowcaseProps {
@@ -25,6 +46,11 @@ export function LeadersShowcase({
   headingId = "leaders-showcase-title",
 }: LeadersShowcaseProps) {
   const { language } = useLanguage();
+  const [activeFilter, setActiveFilter] = useState<LeaderFilter>("all");
+
+  const visibleLeaders = leaders.items.filter((leader) =>
+    matchesFilter(leader.theme.en, activeFilter),
+  );
 
   return (
     <section
@@ -49,9 +75,32 @@ export function LeadersShowcase({
           )}
         </header>
 
+        <div
+          className="leaders-filter-bar"
+          role="group"
+          aria-label={language === "en" ? "Filter leaders by theme" : "தலைவர்களை வகைப்படுத்துக"}
+        >
+          {filterOptions.map((option) => {
+            const count = leaders.items.filter((l) => matchesFilter(l.theme.en, option.id)).length;
+            const isActive = activeFilter === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className={`leaders-filter-pill${isActive ? " is-active" : ""}`}
+                aria-pressed={isActive}
+                onClick={() => setActiveFilter(option.id)}
+              >
+                <span>{valueFor(option.label, language)}</span>
+                <span className="leaders-filter-pill__count">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="leaders-grid">
-          {leaders.items.map((leader) => (
-            <article className="leader-card" key={leader.number}>
+          {visibleLeaders.map((leader) => (
+            <article className="leader-card leader-card--animate" key={leader.number}>
               <div className="leader-card__media">
                 <div className="leader-card__media-backdrop" aria-hidden="true" />
                 <span className="leader-card__number" aria-hidden="true">
