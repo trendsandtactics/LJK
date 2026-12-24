@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { LeadersShowcase } from "@/components/leaders-showcase";
 import { useLanguage } from "@/components/site-layout";
 import { SubpageCta, SubpageHero } from "@/components/subpage-shell";
 import { Button } from "@/components/ui/button";
@@ -74,7 +73,6 @@ function AboutUsPage() {
         lead={page.lead}
         highlights={[
           { en: "4 Core Pillars", ta: "4 முக்கியத் தூண்கள்" },
-          { en: "9 Guiding Leaders", ta: "9 வழிகாட்டும் தலைவர்கள்" },
           { en: "English & தமிழ்", ta: "தமிழ் & ஆங்கிலம்" },
         ]}
         actions={
@@ -123,14 +121,10 @@ function AboutUsPage() {
               })}
             </div>
 
-            <dl className="subpage-hero__stats">
+            <dl className="subpage-hero__stats subpage-hero__stats--two">
               <div>
                 <dd>04</dd>
                 <dt>{language === "en" ? "Core Areas" : "முக்கியத் துறைகள்"}</dt>
-              </div>
-              <div>
-                <dd>09</dd>
-                <dt>{language === "en" ? "Inspirations" : "முன்னோடிகள்"}</dt>
               </div>
               <div>
                 <dd>2</dd>
@@ -262,8 +256,6 @@ function AboutUsPage() {
           </div>
         </section>
       )}
-
-      {page.leaders && <LeadersShowcase leaders={page.leaders} />}
 
       <SubpageCta
         id="about-cta-title"

@@ -57,7 +57,7 @@ describe("Subpages bilingual rendering and accessibility", () => {
   }
 
   it.each(subpages)(
-    "renders %s with h1, home breadcrumb, accessible menu toggle, and Tamil switching",
+    "renders %s with clean title-and-content banner, accessible menu toggle, and Tamil switching",
     async (routePath) => {
       const { container: rootEl, root } = await renderSubpage(routePath);
       const page = contentPages[routePath];
@@ -66,8 +66,12 @@ describe("Subpages bilingual rendering and accessibility", () => {
       expect(h1).not.toBeNull();
       expect(h1?.textContent?.trim().length).toBeGreaterThan(0);
 
-      const breadcrumb = rootEl.querySelector('main a[href="/"]');
-      expect(breadcrumb).not.toBeNull();
+      const banner = rootEl.querySelector("main > header");
+      expect(banner).not.toBeNull();
+      expect(banner?.querySelectorAll("a")).toHaveLength(0);
+      expect(banner?.querySelector(".subpage-hero__aside")).toBeNull();
+      expect(banner?.querySelector(".subpage-hero__highlights")).toBeNull();
+      expect(banner?.querySelector(".subpage-hero__actions")).toBeNull();
 
       const menuBtn = rootEl.querySelector(".mobile-menu-toggle");
       expect(menuBtn?.getAttribute("aria-controls")).toBe("main-nav");
@@ -209,23 +213,26 @@ describe("Subpages bilingual rendering and accessibility", () => {
     });
   });
 
-  it("filters leaders by theme on /about-us", async () => {
-    const { container: rootEl, root } = await renderSubpage("/about-us");
+  it("renders all 5 bilingual mission goals on /mission-vision", async () => {
+    const { container: rootEl, root } = await renderSubpage("/mission-vision");
+    const missionGoals = contentPages["/mission-vision"].sections[2]?.listItems ?? [];
+    expect(missionGoals).toHaveLength(5);
 
-    expect(rootEl.querySelectorAll(".leader-card")).toHaveLength(9);
+    for (const goal of missionGoals) {
+      expect(rootEl.textContent).toContain(goal.en);
+    }
 
-    const justiceBtn = Array.from(rootEl.querySelectorAll(".leaders-filter-pill")).find((btn) =>
-      btn.textContent?.includes("Social Justice"),
-    ) as HTMLButtonElement | undefined;
-    expect(justiceBtn).toBeDefined();
-
+    const tamilBtn = Array.from(rootEl.querySelectorAll("button")).find(
+      (btn) => btn.textContent?.trim() === "தமிழ்",
+    );
     await act(async () => {
-      justiceBtn?.click();
+      tamilBtn?.click();
     });
 
-    const filteredCount = rootEl.querySelectorAll(".leader-card").length;
-    expect(filteredCount).toBeGreaterThan(0);
-    expect(filteredCount).toBeLessThan(9);
+    expect(rootEl.textContent).toContain("எங்களது இலக்கு");
+    for (const goal of missionGoals) {
+      expect(rootEl.textContent).toContain(goal.ta);
+    }
 
     await act(async () => {
       root.unmount();

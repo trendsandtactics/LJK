@@ -66,7 +66,7 @@ describe("Welcome popup", () => {
     expect(fs.existsSync(desktopFile)).toBe(true);
   });
 
-  it("shows responsive popup images on entry and closes when Open App is clicked", async () => {
+  it("shows responsive popup images with Join IT Wing button and without the bottom info bar", async () => {
     const { container: rootEl, root, router } = await renderApp("/");
 
     const dialog = rootEl.querySelector('.welcome-popup[role="dialog"][aria-modal="true"]');
@@ -82,12 +82,22 @@ describe("Welcome popup", () => {
     const img = dialog?.querySelector("picture img");
     expect(img?.getAttribute("src")).toBe(encodeURI("/Tamil Visionary Leadership Poster.png"));
 
-    const openBtn = dialog?.querySelector(".welcome-popup__cta") as HTMLButtonElement | null;
-    expect(openBtn).not.toBeNull();
-    expect(openBtn?.textContent).toContain("Open App");
+    expect(dialog?.querySelector(".welcome-popup__logo")).toBeNull();
+    expect(dialog?.querySelector(".welcome-popup__bar")).toBeNull();
+    expect(dialog?.querySelector(".welcome-popup__cta")).toBeNull();
+    expect(dialog?.textContent).not.toContain("Welcome to LJK IT Wing");
+    expect(dialog?.textContent).not.toContain("Individual growth is the growth of the nation.");
+    expect(dialog?.textContent).not.toContain("Open App");
+
+    const joinBtn = dialog?.querySelector(
+      ".welcome-popup__media .welcome-popup__join-btn",
+    ) as HTMLAnchorElement | null;
+    expect(joinBtn).not.toBeNull();
+    expect(joinBtn?.getAttribute("href")).toBe("/join-it-wing");
+    expect(joinBtn?.textContent).toContain("Join IT Wing");
 
     await act(async () => {
-      openBtn?.click();
+      joinBtn?.click();
     });
 
     expect(rootEl.querySelector(".welcome-popup")).toBeNull();

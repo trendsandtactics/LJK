@@ -1,6 +1,5 @@
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
   Building2,
   CheckCircle2,
@@ -72,11 +71,6 @@ export function ContentPage({ pageKey }: { pageKey: PageKey }) {
     <main className="content-page" lang={language}>
       <header className="content-page__hero">
         <div className="section-inner content-page__hero-inner">
-          <Link to="/" className="content-page__breadcrumb">
-            <ArrowLeft aria-hidden="true" />
-            <span>{language === "en" ? "Back to Home" : "முகப்பிற்குத் திரும்பு"}</span>
-          </Link>
-          <p className="eyebrow content-page__eyebrow">{valueFor(page.eyebrow, language)}</p>
           <h1>{valueFor(page.title, language)}</h1>
           <p className="content-page__lead">{valueFor(page.lead, language)}</p>
         </div>

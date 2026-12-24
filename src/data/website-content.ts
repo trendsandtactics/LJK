@@ -255,20 +255,30 @@ export const leadershipProfile = {
   generalSecretary: {
     eyebrow: c("State Leadership · Tamil Nadu", "மாநிலத் தலைமை · தமிழ்நாடு"),
     designation: c("GENERAL SECRETARY", "GENERAL SECRETARY · பொதுச்செயலாளர்"),
-    name: c("Nellai Jeeva (நெல்லை ஜீவா)", "நெல்லை ஜீவா"),
+    name: c("Nellai Jeeva (Jeeva Gurusamy)", "நெல்லை ஜீவா (ஜீவா குருசாமி)"),
     subtitle: c(
       "General Secretary, Latchiya Jananayaka Katchi – Tamil Nadu (லட்சிய ஜனநாயகக் கட்சி தமிழ்நாடு பொதுச்செயலாளர்.)",
       "லட்சிய ஜனநாயகக் கட்சி தமிழ்நாடு பொதுச்செயலாளர்.",
     ),
-    portrait: "/nellai-jeeva.png",
+    portrait: "/Nellai jeeva ljk.JPG",
     description: c(
-      "Guiding statewide organisational coordination across Tamil Nadu, strengthening district leadership, and advancing the party’s people-first mission.",
-      "தமிழ்நாடு முழுவதும் கட்சி அமைப்பு ஒருங்கிணைப்பை வழிநடத்தி, மாவட்ட அளவிலான செயல்பாடுகளை வலுப்படுத்தி, கட்சியின் மக்கள் நலப் பணிகளை முன்னெடுத்துச் செல்கிறார்.",
+      "Nellai Jeeva (Jeeva Gurusamy) serves as the Tamil Nadu State General Secretary of the Latchiya Jananayaka Katchi (LJK). Appointed in May 2026 by LJK Founder-President and Kamaraj Nagar MLA Thiru. Jose Charles Martin, he leads the party’s statewide organizational expansion, administrative coordination, and grassroots mobilization across Tamil Nadu.",
+      "நெல்லை ஜீவா (ஜீவா குருசாமி) லட்சிய ஜனநாயகக் கட்சியின் (LJK) தமிழ்நாடு மாநிலப் பொதுச்செயலாளராகப் பணியாற்றி வருகிறார். LJK நிறுவனத் தலைவரும் காமராஜர் நகர் சட்டமன்ற உறுப்பினருமான திரு. ஜோஸ் சார்லஸ் மார்ட்டின் அவர்களால் மே 2026-இல் நியமிக்கப்பட்ட இவர், தமிழ்நாடு முழுவதும் கட்சியின் மாநில அமைப்பு விரிவாக்கம், நிர்வாக ஒருங்கிணைப்பு மற்றும் அடிமட்ட மக்கள் திரட்டலை வழிநடத்தி வருகிறார்.",
     ),
+    paragraphs: [
+      c(
+        "Nellai Jeeva (Jeeva Gurusamy) serves as the Tamil Nadu State General Secretary of the Latchiya Jananayaka Katchi (LJK). Appointed in May 2026 by LJK Founder-President and Kamaraj Nagar MLA Thiru. Jose Charles Martin, he leads the party's statewide organizational expansion, administrative coordination, and grassroots mobilization across Tamil Nadu.",
+        "நெல்லை ஜீவா (ஜீவா குருசாமி) லட்சிய ஜனநாயகக் கட்சியின் (LJK) தமிழ்நாடு மாநிலப் பொதுச்செயலாளராகப் பணியாற்றி வருகிறார். LJK நிறுவனத் தலைவரும் காமராஜர் நகர் சட்டமன்ற உறுப்பினருமான திரு. ஜோஸ் சார்லஸ் மார்ட்டின் அவர்களால் மே 2026-இல் நியமிக்கப்பட்ட இவர், தமிழ்நாடு முழுவதும் கட்சியின் மாநில அமைப்பு விரிவாக்கம், நிர்வாக ஒருங்கிணைப்பு மற்றும் அடிமட்ட மக்கள் திரட்டலை வழிநடத்தி வருகிறார்.",
+      ),
+      c(
+        "Hailing from Tirunelveli, Nellai Jeeva holds a Bachelor of Engineering (B.E.) degree from National Engineering College and brings extensive experience in public life, infrastructure contracting, and social service. Prior to assuming state leadership in LJK, he served as Deputy General Secretary in the Indhiya Jananayaga Katchi (IJK), building deep political and community networks across southern and central Tamil Nadu.",
+        "திருநெல்வேலியைச் சேர்ந்த நெல்லை ஜீவா, நேஷனல் இன்ஜினியரிங் கல்லூரியில் பொறியியல் இளங்கலை (B.E.) பட்டம் பெற்றவர். பொதுவாழ்க்கை, உட்கட்டமைப்புத் தொழில் மற்றும் சமூக சேவை ஆகியவற்றில் ஆழ்ந்த அனுபவம் கொண்ட இவர், LJK-இல் மாநிலப் பொறுப்பேற்கும் முன்பு இந்திய ஜனநாயகக் கட்சியின் (IJK) துணைப் பொதுச்செயலாளராகப் பணியாற்றி, தென் மற்றும் மத்திய தமிழ்நாடு முழுவதும் வலுவான அரசியல் மற்றும் சமூகத் தொடர்புகளை உருவாக்கியுள்ளார்.",
+      ),
+    ],
     pillars: [
       c("Statewide Organization", "மாநில அமைப்பு வலுப்படுத்தல்"),
-      c("District Coordination", "மாவட்ட ஒருங்கிணைப்பு"),
-      c("People-First Outreach", "மக்கள் நலத் தொடர்பு"),
+      c("Administrative Coordination", "நிர்வாக ஒருங்கிணைப்பு"),
+      c("Grassroots Mobilization", "அடிமட்ட மக்கள் திரட்டல்"),
     ],
     highlights: [
       {
@@ -276,12 +286,51 @@ export const leadershipProfile = {
         value: c("General Secretary", "பொதுச்செயலாளர்"),
       },
       {
-        label: c("Jurisdiction", "பொறுப்புப் பகுதி"),
-        value: c("Tamil Nadu", "தமிழ்நாடு"),
+        label: c("Appointed", "நியமனம்"),
+        value: c("May 2026", "மே 2026"),
       },
       {
-        label: c("Party", "கட்சி"),
-        value: c("Latchiya Jananayaka Katchi", "லட்சிய ஜனநாயகக் கட்சி"),
+        label: c("Hometown", "சொந்த ஊர்"),
+        value: c("Tirunelveli", "திருநெல்வேலி"),
+      },
+    ],
+  },
+  itWingSecretary: {
+    eyebrow: c("IT Wing Leadership · Tamil Nadu", "தகவல் தொழில்நுட்ப அணித் தலைமை · தமிழ்நாடு"),
+    designation: c("STATE SECRETARY – IT WING", "மாநிலச் செயலாளர் · தகவல் தொழில்நுட்ப அணி"),
+    name: c("Krishnaaraj", "கிருஷ்ணராஜ்"),
+    subtitle: c(
+      "State Secretary – IT Wing, Latchiya Jananayaka Katchi (LJK) | Tamil Nadu",
+      "மாநிலச் செயலாளர் – தகவல் தொழில்நுட்ப அணி, லட்சிய ஜனநாயகக் கட்சி (LJK) | தமிழ்நாடு",
+    ),
+    portrait: "/Krishna LJK.JPG",
+    paragraphs: [
+      c(
+        "Krishnaaraj serves as the State Secretary of the Information Technology (IT) Wing for the Latchiya Jananayaka Katchi (LJK) in Tamil Nadu. Based in Chennai, he plays a central role in building the party's digital infrastructure, grassroots communication networks, and youth outreach across the state.",
+        "கிருஷ்ணராஜ் தமிழ்நாடு லட்சிய ஜனநாயகக் கட்சியின் (LJK) தகவல் தொழில்நுட்ப அணியின் (IT Wing) மாநிலச் செயலாளராகப் பணியாற்றி வருகிறார். சென்னையை மையமாகக் கொண்டு செயல்படும் இவர், மாநிலம் முழுவதும் கட்சியின் டிஜிட்டல் கட்டமைப்பு, அடிமட்டத் தகவல் தொடர்பு வலைப்பின்னல்கள் மற்றும் இளைஞர் தொடர்புப் பணிகளை வலுப்படுத்துவதில் முக்கியப் பங்கு வகிக்கிறார்.",
+      ),
+      c(
+        "Appointed in July 2026 by LJK Founder-President and Kamaraj Nagar MLA Thiru. Jose Charles Martin, under the guidance of Tamil Nadu State General Secretary Thiru. Nellai Jeeva, Krishnaaraj leads efforts to connect citizens directly with the party's people-first vision of transparent governance, social welfare, and modern development.",
+        "தமிழ்நாடு மாநிலப் பொதுச்செயலாளர் திரு. நெல்லை ஜீவா அவர்களின் வழிகாட்டுதலுடன், LJK நிறுவனத் தலைவரும் காமராஜர் நகர் சட்டமன்ற உறுப்பினருமான திரு. ஜோஸ் சார்லஸ் மார்ட்டின் அவர்களால் ஜூலை 2026-இல் நியமிக்கப்பட்ட கிருஷ்ணராஜ், வெளிப்படையான ஆட்சி, சமூக நலன் மற்றும் நவீன வளர்ச்சி ஆகிய கட்சியின் மக்கள் நலத் தொலைநோக்குடன் குடிமக்களை நேரடியாக இணைக்கும் பணிகளை வழிநடத்தி வருகிறார்.",
+      ),
+    ],
+    pillars: [
+      c("Digital Infrastructure", "டிஜிட்டல் கட்டமைப்பு"),
+      c("Grassroots Communication", "அடிமட்டத் தகவல் தொடர்பு"),
+      c("Youth Outreach", "இளைஞர் தொடர்பு"),
+    ],
+    highlights: [
+      {
+        label: c("Position", "பொறுப்பு"),
+        value: c("State Secretary – IT Wing", "மாநிலச் செயலாளர் – IT Wing"),
+      },
+      {
+        label: c("Appointed", "நியமனம்"),
+        value: c("July 2026", "ஜூலை 2026"),
+      },
+      {
+        label: c("Base", "மையம்"),
+        value: c("Chennai, Tamil Nadu", "சென்னை, தமிழ்நாடு"),
       },
     ],
   },
@@ -617,6 +666,31 @@ export const contentPages: Record<PageKey, ContentPageData> = {
           c(
             "We aim to encourage responsible technology use, continuous learning, teamwork, accurate communication and effective coordination across the IT Wing.",
             "பொறுப்பான தொழில்நுட்பப் பயன்பாடு, தொடர்ச்சியான கற்றல், குழுப்பணி, துல்லியமான தகவல் தொடர்பு மற்றும் IT Wing முழுவதும் சிறந்த ஒருங்கிணைப்பு ஆகியவற்றை ஊக்குவிப்பதே எங்களின் நோக்கமாகும்.",
+          ),
+        ],
+      },
+      {
+        title: c("Our Mission", "எங்களது இலக்கு"),
+        listItems: [
+          c(
+            "Strengthening the digital infrastructure using modern technologies.",
+            "நவீன தொழில்நுட்பங்களைப் பயன்படுத்தி டிஜிட்டல் கட்டமைப்பை வலுப்படுத்துதல்.",
+          ),
+          c(
+            "Sharing the party’s official information accurately.",
+            "கட்சியின் அதிகாரப்பூர்வ தகவல்களைத் துல்லியமாகப் பகிர்தல்.",
+          ),
+          c(
+            "Coordinating office-bearers at all levels through technology.",
+            "அனைத்து நிலை நிர்வாகிகளையும் தொழில்நுட்ப ரீதியாக ஒருங்கிணைத்தல்.",
+          ),
+          c(
+            "Advancing constructive initiatives by harnessing the technical talents of youth.",
+            "இளைஞர்களின் தொழில்நுட்பத் திறமைகளைப் பயன்படுத்தி ஆக்கப்பூர்வமான செயல்பாடுகளை முன்னெடுத்தல்.",
+          ),
+          c(
+            "Building responsible and transparent digital communication.",
+            "பொறுப்பான மற்றும் வெளிப்படையான டிஜிட்டல் தகவல் தொடர்பை உருவாக்குதல்.",
           ),
         ],
       },

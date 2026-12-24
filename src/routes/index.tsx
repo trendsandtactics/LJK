@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { LeadersShowcase } from "@/components/leaders-showcase";
 import { SocialLinks } from "@/components/social-links";
+import { StateLeadershipSection } from "@/components/state-leadership";
 import { Button } from "@/components/ui/button";
 import { contentPages, homeCopy } from "@/data/website-content";
 import { useLanguage } from "@/components/site-layout";
@@ -72,8 +72,8 @@ function HomePage() {
   const exploreAction = homeCopy.actions.find((action) => action.to === "/about-us");
   const joinAction = homeCopy.actions.find((action) => action.to === "/join-it-wing");
   const keyActivitiesSection = contentPages["/about-us"].sections[1];
-  const guidingLeaders = contentPages["/about-us"].leaders;
   const principlesSection = contentPages["/ideology"].sections[1];
+  const missionGoalsSection = contentPages["/mission-vision"].sections[2];
   const exploreActivitiesLabel =
     contentPages["/about-us"].sections[2]?.actions?.[0]?.label ??
     exploreAction?.label ??
@@ -273,13 +273,35 @@ function HomePage() {
         </section>
       )}
 
-      {guidingLeaders && (
-        <LeadersShowcase
-          leaders={guidingLeaders}
-          headingId="home-leaders-title"
-          action={exploreAction}
-        />
+      {missionGoalsSection?.listItems && (
+        <section className="mission-section" aria-labelledby="home-mission-title">
+          <div className="section-inner">
+            <article className="mission-goals-card mission-goals-card--home">
+              <div className="mission-goals-card__top">
+                <div className="mission-goals-card__head">
+                  <p className="eyebrow content-page__eyebrow">
+                    {language === "en" ? "5 Key Goals" : "5 முக்கிய இலக்குகள்"}
+                  </p>
+                  <h2 id="home-mission-title">{t(missionGoalsSection.title)}</h2>
+                </div>
+                <Link to="/mission-vision" className="text-action">
+                  {t(contentPages["/mission-vision"].title)} <ArrowRight aria-hidden="true" />
+                </Link>
+              </div>
+              <ol className="mission-goals-list">
+                {missionGoalsSection.listItems.map((item, idx) => (
+                  <li className="mission-goals-item" key={item.en}>
+                    <span className="mission-goals-item__num">{idx + 1}</span>
+                    <p>{t(item)}</p>
+                  </li>
+                ))}
+              </ol>
+            </article>
+          </div>
+        </section>
       )}
+
+      <StateLeadershipSection id="home-state-leadership" showAction />
 
       <section className="connect-section home-cta" aria-labelledby="home-cta-title">
         <div className="section-inner connect-section__inner">

@@ -55,9 +55,8 @@ describe("FlagCursor", () => {
     expect(fs.existsSync(assetPath)).toBe(true);
   });
 
-  it("renders the flag cursor dot, hover state, click burst particles, and movement trails", async () => {
+  it("renders only a single flag cursor image with hover and click states and no trails or particles", async () => {
     mockMatchMedia({ finePointer: true, reducedMotion: false });
-    vi.spyOn(Math, "random").mockReturnValue(0.95);
 
     container = document.createElement("div");
     const mountNode = document.createElement("div");
@@ -90,7 +89,8 @@ describe("FlagCursor", () => {
     expect(dot?.style.top).toBe("180px");
     expect(dot?.style.backgroundImage).toContain("/Flag.eafb439314ecee14573d.png");
     expect(dot?.classList.contains("hovering")).toBe(true);
-    expect(container.querySelectorAll(".flag-cursor-trail").length).toBeGreaterThanOrEqual(1);
+    expect(container.querySelectorAll(".flag-cursor-trail")).toHaveLength(0);
+    expect(container.querySelectorAll(".flag-cursor-dot")).toHaveLength(1);
 
     await act(async () => {
       paragraph.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
@@ -105,7 +105,8 @@ describe("FlagCursor", () => {
     });
 
     expect(dot?.classList.contains("clicking")).toBe(true);
-    expect(container.querySelectorAll(".flag-cursor-particle")).toHaveLength(8);
+    expect(container.querySelectorAll(".flag-cursor-particle")).toHaveLength(0);
+    expect(container.querySelectorAll(".flag-cursor-trail")).toHaveLength(0);
 
     await act(async () => {
       vi.advanceTimersByTime(320);

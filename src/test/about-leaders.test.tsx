@@ -61,53 +61,45 @@ describe("Guiding leaders showcase and hero banner", () => {
     }
   });
 
-  it.each(["/", "/about-us"] as const)(
-    "renders all 9 leaders in English and switches to Tamil on %s",
-    async (routePath) => {
+  it("does not render the Leaders Who Inspire Us section on the homepage or About Us page", async () => {
+    for (const routePath of ["/", "/about-us"] as const) {
       const { container: rootEl, root } = await renderRoute(routePath);
-
-      const leaders = contentPages["/about-us"].leaders?.items ?? [];
-      expect(rootEl.textContent).toContain("Leaders Who Inspire Us");
-
-      for (const leader of leaders) {
-        expect(rootEl.textContent).toContain(leader.number);
-        expect(rootEl.textContent).toContain(leader.name.en);
-        expect(rootEl.textContent).toContain(leader.theme.en);
-        expect(rootEl.textContent).toContain(leader.description.en);
-        expect(rootEl.textContent).toContain(leader.quote.en);
-
-        const img = rootEl.querySelector(`img[alt="${leader.name.en}"]`);
-        expect(img).not.toBeNull();
-        expect(img?.getAttribute("src")).toBe(encodeURI(leader.image));
-      }
-
-      const tamilButton = Array.from(rootEl.querySelectorAll("button")).find(
-        (btn) => btn.textContent?.trim() === "தமிழ்",
-      );
-      expect(tamilButton).toBeDefined();
-
-      await act(async () => {
-        tamilButton?.click();
-      });
-
-      expect(rootEl.textContent).toContain("நமக்கு வழிகாட்டும் தலைவர்கள்");
-
-      for (const leader of leaders) {
-        expect(rootEl.textContent).toContain(leader.name.ta);
-        expect(rootEl.textContent).toContain(leader.theme.ta);
-        expect(rootEl.textContent).toContain(leader.description.ta);
-        expect(rootEl.textContent).toContain(leader.quote.ta);
-
-        const img = rootEl.querySelector(`img[alt="${leader.name.ta}"]`);
-        expect(img).not.toBeNull();
-        expect(img?.getAttribute("src")).toBe(encodeURI(leader.image));
-      }
+      expect(rootEl.querySelector(".leaders-section")).toBeNull();
+      expect(rootEl.textContent).not.toContain("Leaders Who Inspire Us");
 
       await act(async () => {
         root.unmount();
       });
-    },
-  );
+      rootEl.remove();
+      container = null;
+    }
+  });
+
+  it("renders all 5 bilingual mission goals on the homepage", async () => {
+    const { container: rootEl, root } = await renderRoute("/");
+    const missionGoals = contentPages["/mission-vision"].sections[2]?.listItems ?? [];
+    expect(missionGoals).toHaveLength(5);
+
+    for (const goal of missionGoals) {
+      expect(rootEl.textContent).toContain(goal.en);
+    }
+
+    const tamilButton = Array.from(rootEl.querySelectorAll("button")).find(
+      (btn) => btn.textContent?.trim() === "தமிழ்",
+    );
+    await act(async () => {
+      tamilButton?.click();
+    });
+
+    expect(rootEl.textContent).toContain("எங்களது இலக்கு");
+    for (const goal of missionGoals) {
+      expect(rootEl.textContent).toContain(goal.ta);
+    }
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
 
   it("renders a single image per slide, the left-side slogan, and no bottom slide bar in the homepage hero banner", async () => {
     const { container: rootEl, root } = await renderRoute("/");
@@ -130,9 +122,15 @@ describe("Guiding leaders showcase and hero banner", () => {
     });
   });
 
-  it("renders ljk_logo.webp in the header, footer, and favicon", async () => {
-    const logoFile = path.resolve(process.cwd(), "public", "ljk_logo.webp");
-    expect(fs.existsSync(logoFile)).toBe(true);
+  it("renders Flag.eafb439314ecee14573d.png in the header and footer and ljk_logo.webp as favicon", async () => {
+    const headerFooterLogoFile = path.resolve(
+      process.cwd(),
+      "public",
+      "Flag.eafb439314ecee14573d.png",
+    );
+    const faviconFile = path.resolve(process.cwd(), "public", "ljk_logo.webp");
+    expect(fs.existsSync(headerFooterLogoFile)).toBe(true);
+    expect(fs.existsSync(faviconFile)).toBe(true);
 
     const head = await RootRoute.options.head?.({} as never);
     const favicon = head?.links?.find((link) => link?.rel === "icon");
@@ -147,9 +145,9 @@ describe("Guiding leaders showcase and hero banner", () => {
     const footerLogo = rootEl.querySelector(".site-footer .site-footer__mark img");
 
     expect(headerLogo).not.toBeNull();
-    expect(headerLogo?.getAttribute("src")).toBe("/ljk_logo.webp");
+    expect(headerLogo?.getAttribute("src")).toBe("/Flag.eafb439314ecee14573d.png");
     expect(footerLogo).not.toBeNull();
-    expect(footerLogo?.getAttribute("src")).toBe("/ljk_logo.webp");
+    expect(footerLogo?.getAttribute("src")).toBe("/Flag.eafb439314ecee14573d.png");
 
     await act(async () => {
       root.unmount();
@@ -221,15 +219,44 @@ describe("Guiding leaders showcase and hero banner", () => {
     expect(officialLink).not.toBeNull();
     expect(officialLink?.getAttribute("target")).toBe("_blank");
 
-    const secretaryImgFile = path.resolve(process.cwd(), "public", "nellai-jeeva.png");
-    expect(fs.existsSync(secretaryImgFile)).toBe(true);
+    const nellaiFile = path.resolve(process.cwd(), "public", "Nellai jeeva ljk.JPG");
+    const krishnaFile = path.resolve(process.cwd(), "public", "Krishna LJK.JPG");
+    expect(fs.existsSync(nellaiFile)).toBe(true);
+    expect(fs.existsSync(krishnaFile)).toBe(true);
 
     expect(rootEl.textContent).toContain("GENERAL SECRETARY");
-    expect(rootEl.textContent).toContain("நெல்லை ஜீவா");
+    expect(rootEl.textContent).toContain("Nellai Jeeva (Jeeva Gurusamy)");
     expect(rootEl.textContent).toContain("லட்சிய ஜனநாயகக் கட்சி தமிழ்நாடு பொதுச்செயலாளர்.");
-    expect(rootEl.textContent).toContain("Statewide Organization");
-    const secretaryImg = rootEl.querySelector('img[src="/nellai-jeeva.png"]');
-    expect(secretaryImg).not.toBeNull();
+    expect(rootEl.textContent).toContain("National Engineering College");
+    expect(
+      rootEl.querySelector(`img[src="${encodeURI("/Nellai jeeva ljk.JPG")}"]`),
+    ).not.toBeNull();
+
+    expect(rootEl.textContent).toContain("Krishnaaraj");
+    expect(rootEl.textContent).not.toContain("Krishna LJK");
+    expect(rootEl.textContent).toContain("STATE SECRETARY – IT WING");
+    expect(rootEl.textContent).not.toContain("Deeds, Not Just Words");
+    expect(rootEl.textContent).toContain("July 2026");
+    expect(
+      rootEl.querySelector(`img[src="${encodeURI("/Krishna LJK.JPG")}"]`),
+    ).not.toBeNull();
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it("renders State & IT Wing leadership cards with studio photos on the homepage", async () => {
+    const { container: rootEl, root } = await renderRoute("/");
+    expect(rootEl.textContent).toContain("Nellai Jeeva (Jeeva Gurusamy)");
+    expect(rootEl.textContent).toContain("Krishnaaraj");
+    expect(rootEl.textContent).not.toContain("Deeds, Not Just Words");
+    expect(
+      rootEl.querySelector(`img[src="${encodeURI("/Nellai jeeva ljk.JPG")}"]`),
+    ).not.toBeNull();
+    expect(
+      rootEl.querySelector(`img[src="${encodeURI("/Krishna LJK.JPG")}"]`),
+    ).not.toBeNull();
 
     await act(async () => {
       root.unmount();

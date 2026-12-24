@@ -83,6 +83,7 @@ function MissionVisionPage() {
 
   const vision = page.sections[0];
   const commitment = page.sections[1];
+  const missionGoals = page.sections[2];
 
   return (
     <main className="content-page mission-page" lang={language}>
@@ -180,6 +181,25 @@ function MissionVisionPage() {
               </article>
             )}
           </div>
+
+          {missionGoals?.listItems && (
+            <article className="mission-goals-card" aria-labelledby="mission-goals-title">
+              <div className="mission-goals-card__head">
+                <p className="eyebrow content-page__eyebrow">
+                  {language === "en" ? "5 Key Goals" : "5 முக்கிய இலக்குகள்"}
+                </p>
+                <h3 id="mission-goals-title">{t(missionGoals.title)}</h3>
+              </div>
+              <ol className="mission-goals-list">
+                {missionGoals.listItems.map((item, idx) => (
+                  <li className="mission-goals-item" key={item.en}>
+                    <span className="mission-goals-item__num">{idx + 1}</span>
+                    <p>{t(item)}</p>
+                  </li>
+                ))}
+              </ol>
+            </article>
+          )}
         </div>
       </section>
 

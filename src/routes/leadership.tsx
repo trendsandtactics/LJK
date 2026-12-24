@@ -1,19 +1,17 @@
 import {
-  ArrowLeft,
   ArrowRight,
   Droplets,
   ExternalLink,
   Globe2,
   HeartHandshake,
   Quote,
-  Sparkles,
-  UserCheck,
   type LucideIcon,
 } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { useLanguage } from "@/components/site-layout";
 import { SocialLinks } from "@/components/social-links";
+import { StateLeadershipSection } from "@/components/state-leadership";
 import { Button } from "@/components/ui/button";
 import { contentPages, leadershipProfile, type LocalizedText } from "@/data/website-content";
 
@@ -40,20 +38,21 @@ function LeadershipPage() {
 
   return (
     <main className="content-page leadership-page" lang={language}>
-      <header className="content-page__hero leadership-hero">
-        <div className="section-inner content-page__hero-inner leadership-hero__grid">
-          <div className="leadership-hero__copy">
-            <Link to="/" className="content-page__breadcrumb">
-              <ArrowLeft aria-hidden="true" />
-              <span>{language === "en" ? "Back to Home" : "முகப்பிற்குத் திரும்பு"}</span>
-            </Link>
-            <p className="eyebrow content-page__eyebrow">
-              <Sparkles className="leaders-section__eyebrow-icon" aria-hidden="true" />
-              <span>{t(page.eyebrow)}</span>
-            </p>
+      <header className="subpage-hero leadership-hero-banner">
+        <div className="subpage-hero__tricolor" aria-hidden="true" />
+        <div className="subpage-hero__glow subpage-hero__glow--gold" aria-hidden="true" />
+        <div className="subpage-hero__glow subpage-hero__glow--crimson" aria-hidden="true" />
+        <div className="section-inner subpage-hero__inner">
+          <div className="subpage-hero__copy">
             <h1>{t(leadershipProfile.name)}</h1>
-            <p className="content-page__lead">{t(page.lead)}</p>
+            <p className="subpage-hero__lead">{t(page.lead)}</p>
+          </div>
+        </div>
+      </header>
 
+      <section className="content-section leadership-overview" aria-label={t(leadershipProfile.role)}>
+        <div className="section-inner leadership-hero__grid">
+          <div className="leadership-hero__copy">
             <ul className="leadership-hero__highlights" aria-label={t(page.title)}>
               {leadershipProfile.highlights.map((badge) => (
                 <li key={badge.en}>{t(badge)}</li>
@@ -83,17 +82,6 @@ function LeadershipPage() {
                 </div>
               ))}
             </dl>
-
-            <nav
-              className="leadership-hero__jumps"
-              aria-label={language === "en" ? "Jump to section" : "பிரிவுக்குச் செல்லவும்"}
-            >
-              <a href="#leader-journey">{language === "en" ? "Journey" : "பயணம்"}</a>
-              <a href="#leader-milestones">{language === "en" ? "Milestones" : "சாதனைகள்"}</a>
-              <a href="#leader-secretary">
-                {language === "en" ? "State Leadership" : "மாநிலத் தலைமை"}
-              </a>
-            </nav>
           </div>
 
           <figure className="leadership-portrait">
@@ -111,7 +99,7 @@ function LeadershipPage() {
             </figcaption>
           </figure>
         </div>
-      </header>
+      </section>
 
       <section
         id="leader-journey"
@@ -164,7 +152,7 @@ function LeadershipPage() {
 
           <div className="leadership-milestones__grid">
             {leadershipProfile.milestones.map((item, index) => {
-              const Icon = milestoneIcons[index] ?? Sparkles;
+              const Icon = milestoneIcons[index] ?? Globe2;
               return (
                 <article className="activity-item leadership-milestone-card" key={item.number}>
                   <div className="activity-item__head">
@@ -183,61 +171,7 @@ function LeadershipPage() {
         </div>
       </section>
 
-      <section
-        id="leader-secretary"
-        className="content-section leadership-secretary"
-        aria-labelledby="general-secretary-title"
-      >
-        <div className="section-inner">
-          <article className="leadership-secretary__card">
-            <div className="leadership-secretary__media">
-              <div className="leadership-secretary__stage-glow" aria-hidden="true" />
-              <span className="leadership-secretary__badge">
-                <UserCheck aria-hidden="true" />
-                <span>{t(leadershipProfile.generalSecretary.designation)}</span>
-              </span>
-              <img
-                src={encodeURI(leadershipProfile.generalSecretary.portrait)}
-                alt={t(leadershipProfile.generalSecretary.name)}
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-
-            <div className="leadership-secretary__body">
-              <p className="eyebrow content-page__eyebrow">
-                <Sparkles className="leaders-section__eyebrow-icon" aria-hidden="true" />
-                <span>{t(leadershipProfile.generalSecretary.eyebrow)}</span>
-              </p>
-              <h2 id="general-secretary-title">{t(leadershipProfile.generalSecretary.name)}</h2>
-              <p className="leadership-secretary__subtitle">
-                {t(leadershipProfile.generalSecretary.subtitle)}
-              </p>
-              <p className="leadership-secretary__desc">
-                {t(leadershipProfile.generalSecretary.description)}
-              </p>
-
-              <ul
-                className="leadership-secretary__pillars"
-                aria-label={t(leadershipProfile.generalSecretary.designation)}
-              >
-                {leadershipProfile.generalSecretary.pillars.map((pillar) => (
-                  <li key={pillar.en}>{t(pillar)}</li>
-                ))}
-              </ul>
-
-              <dl className="leadership-secretary__meta">
-                {leadershipProfile.generalSecretary.highlights.map((item) => (
-                  <div className="leadership-secretary__meta-item" key={item.label.en}>
-                    <dt>{t(item.label)}</dt>
-                    <dd>{t(item.value)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </article>
-        </div>
-      </section>
+      <StateLeadershipSection id="leader-secretary" />
 
       <section className="connect-section home-cta" aria-labelledby="leadership-cta-title">
         <div className="section-inner connect-section__inner">

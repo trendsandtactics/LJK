@@ -25,13 +25,38 @@ export function useLanguage() {
 
 export function SiteLayout({ children }: PropsWithChildren) {
   const [language, setLanguage] = useState<Language>("en");
-  const isHome = useRouterState({
-    select: (state) => state.location.pathname === "/",
+  const { pathname, hash } = useRouterState({
+    select: (state) => ({
+      pathname: state.location.pathname,
+      hash: state.location.hash,
+    }),
   });
+  const isHome = pathname === "/";
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  useEffect(() => {
+    if (hash) {
+      const id = hash.replace(/^#/, "");
+      const target = document.getElementById(id);
+      if (target && typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ behavior: "auto" });
+      }
+      return;
+    }
+
+    if (typeof window !== "undefined") {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      } catch {
+        // Ignore in test environments (jsdom) without scrollTo implementation.
+      }
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, [pathname, hash]);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage }}>
@@ -123,7 +148,7 @@ const headerNavigation = navigation.filter((item) => !hiddenHeaderRoutes.has(ite
 function BrandLogo({ className }: { className: string }) {
   return (
     <span className={className} aria-hidden="true">
-      <img src="/ljk_logo.webp" alt="" loading="eager" decoding="async" />
+      <img src="/Flag.eafb439314ecee14573d.png" alt="" loading="eager" decoding="async" />
     </span>
   );
 }

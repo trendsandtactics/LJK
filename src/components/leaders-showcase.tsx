@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowRight, Award, Quote, Sparkles } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { ArrowRight, Grid2X2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { useLanguage } from "@/components/site-layout";
@@ -13,19 +13,33 @@ type LeaderFilter = "all" | "courage" | "justice" | "vision";
 
 const filterOptions: { id: LeaderFilter; label: LocalizedText }[] = [
   { id: "all", label: { en: "All Leaders", ta: "அனைவரும்" } },
-  { id: "courage", label: { en: "Courage & Freedom", ta: "வீரம் & சுதந்திரம்" } },
-  { id: "justice", label: { en: "Social Justice", ta: "சமூக நீதி" } },
-  { id: "vision", label: { en: "Integrity & Youth", ta: "நேர்மை & இளைஞர்" } },
+  {
+    id: "courage",
+    label: { en: "Courage & Freedom", ta: "வீரம் & சுதந்திரம்" },
+  },
+  {
+    id: "justice",
+    label: { en: "Social Justice", ta: "சமூக நீதி" },
+  },
+  {
+    id: "vision",
+    label: { en: "Integrity & Youth", ta: "நேர்மை & இளைஞர்" },
+  },
 ];
 
 function matchesFilter(themeEn: string, filter: LeaderFilter): boolean {
   if (filter === "all") return true;
+
   const key = themeEn.toLowerCase();
+
   if (filter === "courage") return key.includes("courage") || key.includes("sacrifice");
+
   if (filter === "justice")
     return key.includes("justice") || key.includes("worker") || key.includes("puducherry");
+
   if (filter === "vision")
     return key.includes("integrity") || key.includes("youth") || key.includes("dream");
+
   return true;
 }
 
@@ -53,59 +67,76 @@ export function LeadersShowcase({
   );
 
   return (
-    <section
-      className="content-section content-section--muted leaders-section"
-      aria-labelledby={headingId}
-    >
-      <div className="section-inner">
+    <section className="content-section leaders-section" aria-labelledby={headingId}>
+      <div className="section-inner leaders-section__inner">
+        {/* Section Heading */}
         <header className="leaders-section__header">
           <div className="leaders-section__header-copy">
-            <p className="eyebrow content-page__eyebrow">
-              <Sparkles className="leaders-section__eyebrow-icon" aria-hidden="true" />
-              <span>{valueFor(leaders.eyebrow, language)}</span>
+            <p className="leaders-section__eyebrow">
+              <span className="leaders-section__eyebrow-line" aria-hidden="true" />
+              {valueFor(leaders.eyebrow, language)}
             </p>
+
             <h2 id={headingId}>{valueFor(leaders.title, language)}</h2>
+
             <p className="leaders-section__lead">{valueFor(leaders.lead, language)}</p>
           </div>
+
           {action && (
-            <Link to={action.to} className="text-action leaders-section__action">
+            <Link to={action.to} className="leaders-section__action">
               <span>{valueFor(action.label, language)}</span>
-              <ArrowRight aria-hidden="true" />
+              <ArrowRight size={17} aria-hidden="true" />
             </Link>
           )}
         </header>
 
+        {/* Category Filters */}
         <div
           className="leaders-filter-bar"
           role="group"
           aria-label={language === "en" ? "Filter leaders by theme" : "தலைவர்களை வகைப்படுத்துக"}
         >
           {filterOptions.map((option) => {
-            const count = leaders.items.filter((l) => matchesFilter(l.theme.en, option.id)).length;
+            const count = leaders.items.filter((leader) =>
+              matchesFilter(leader.theme.en, option.id),
+            ).length;
+
             const isActive = activeFilter === option.id;
+
             return (
               <button
                 key={option.id}
                 type="button"
-                className={`leaders-filter-pill${isActive ? " is-active" : ""}`}
+                className={`leaders-filter-pill ${isActive ? "is-active" : ""}`}
                 aria-pressed={isActive}
                 onClick={() => setActiveFilter(option.id)}
               >
+                {isActive && <Grid2X2 size={13} aria-hidden="true" />}
+
                 <span>{valueFor(option.label, language)}</span>
+
                 <span className="leaders-filter-pill__count">{count}</span>
               </button>
             );
           })}
         </div>
 
+        {/* Leaders Grid */}
         <div className="leaders-grid">
-          {visibleLeaders.map((leader) => (
-            <article className="leader-card leader-card--animate" key={leader.number}>
+          {visibleLeaders.map((leader, index) => (
+            <article
+              className="leader-card"
+              key={leader.number}
+              style={{ "--card-index": index } as CSSProperties}
+            >
+              {/* Portrait */}
               <div className="leader-card__media">
-                <div className="leader-card__media-backdrop" aria-hidden="true" />
-                <span className="leader-card__number" aria-hidden="true">
-                  {leader.number}
-                </span>
+                <div className="leader-card__paint leader-card__paint--blue" aria-hidden="true" />
+
+                <div className="leader-card__paint leader-card__paint--red" aria-hidden="true" />
+
+                <span className="leader-card__number">{leader.number}</span>
+
                 <img
                   src={encodeURI(leader.image)}
                   alt={valueFor(leader.name, language)}
@@ -114,21 +145,28 @@ export function LeadersShowcase({
                 />
               </div>
 
+              {/* Information */}
               <div className="leader-card__body">
                 <p className="leader-card__theme">
-                  <Award className="leader-card__theme-icon" aria-hidden="true" />
-                  <span>{valueFor(leader.theme, language)}</span>
+                  <span className="leader-card__theme-dot" aria-hidden="true" />
+                  {valueFor(leader.theme, language)}
                 </p>
+
                 <h3 className="leader-card__name">{valueFor(leader.name, language)}</h3>
+
                 <p className="leader-card__bio">{valueFor(leader.description, language)}</p>
-                <blockquote className="leader-card__quote">
-                  <Quote className="leader-card__quote-icon" aria-hidden="true" />
-                  <span>{valueFor(leader.quote, language)}</span>
-                </blockquote>
               </div>
             </article>
           ))}
         </div>
+
+        {visibleLeaders.length === 0 && (
+          <div className="leaders-empty">
+            {language === "en"
+              ? "No leaders found in this category."
+              : "இந்தப் பிரிவில் தலைவர்கள் இல்லை."}
+          </div>
+        )}
       </div>
     </section>
   );
