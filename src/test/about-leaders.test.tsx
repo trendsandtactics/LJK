@@ -101,21 +101,39 @@ describe("Guiding leaders showcase and hero banner", () => {
     });
   });
 
-  it("renders a single image per slide, the left-side slogan, and no bottom slide bar in the homepage hero banner", async () => {
+  it("renders responsive desktop and mobile banner images with a Join the IT Wing button", async () => {
+    const mobileBannerFile = path.resolve(
+      process.cwd(),
+      "public",
+      "Ljktamilnaduhomebanner-mobile.jpg",
+    );
+    expect(fs.existsSync(mobileBannerFile)).toBe(true);
+
     const { container: rootEl, root } = await renderRoute("/");
     const slides = Array.from(rootEl.querySelectorAll(".home-banner__slide"));
 
-    expect(slides).toHaveLength(3);
+    expect(slides).toHaveLength(1);
     for (const slide of slides) {
       expect(slide.querySelectorAll("img")).toHaveLength(1);
+      const source = slide.querySelector("picture source");
+      expect(source?.getAttribute("media")).toBe("(max-width: 767px)");
+      expect(source?.getAttribute("srcset")).toBe("/Ljktamilnaduhomebanner-mobile.jpg");
+      expect(slide.querySelector("picture img")?.getAttribute("src")).toBe(
+        "/Ljktamilnaduhomebanner.png",
+      );
     }
+
+    const joinBtn = rootEl.querySelector(".home-banner__join-btn") as HTMLAnchorElement | null;
+    expect(joinBtn).not.toBeNull();
+    expect(joinBtn?.getAttribute("href")).toBe("/join-it-wing");
+    expect(joinBtn?.textContent).toContain("Join the IT Wing");
 
     expect(rootEl.querySelector(".home-banner__controls")).toBeNull();
     expect(rootEl.querySelector(".home-quick-links")).toBeNull();
-    const sloganLines = Array.from(rootEl.querySelectorAll(".home-banner__slogan-line")).map(
-      (el) => el.textContent,
-    );
-    expect(sloganLines).toEqual(["சொல்!", "அல்ல!!", "செயல்!!!"]);
+    expect(rootEl.querySelector(".home-banner__slogan")).toBeNull();
+    expect(rootEl.querySelector(".home-banner__vignette")).toBeNull();
+    expect(rootEl.querySelector(".home-banner__panel-wrap")).toBeNull();
+    expect(rootEl.querySelector(".home-banner__content")).toBeNull();
 
     await act(async () => {
       root.unmount();

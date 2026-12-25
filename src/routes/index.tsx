@@ -8,7 +8,6 @@ import {
   Radio,
   Scale,
   ShieldCheck,
-  Sparkles,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -36,29 +35,18 @@ export const Route = createFileRoute("/")({
 
 const bannerSlides = [
   {
-    src: "/ljkhomebanner11.png",
+    src: "/Ljktamilnaduhomebanner.png",
+    mobileSrc: "/Ljktamilnaduhomebanner-mobile.jpg",
+    width: 1671,
+    height: 941,
+    mobileWidth: 941,
+    mobileHeight: 1672,
     alt: {
       en: "LJK leaders greeting viewers in front of a map of Tamil Nadu.",
       ta: "தமிழ்நாட்டின் வரைபடத்தின் முன் LJK தலைவர்கள் வணக்கம் தெரிவிக்கின்றனர்.",
     },
   },
-  {
-    src: "/ljkhomebanner22.png",
-    alt: {
-      en: "LJK banner featuring leadership waving in front of the Tamil Nadu map.",
-      ta: "தமிழ்நாட்டின் வரைபடத்தின் முன் கையசைத்து வணங்கும் LJK தலைமைப் பேனர்.",
-    },
-  },
-  {
-    src: "/ljkhomebanner33.png",
-    alt: {
-      en: "LJK leaders offering a raised-hand greeting in front of the Tamil Nadu map.",
-      ta: "தமிழ்நாட்டின் வரைபடத்தின் முன் கைகூப்பி வரவேற்கும் LJK தலைவர்கள்.",
-    },
-  },
 ] as const;
-
-const bannerSloganLines = ["சொல்!", "அல்ல!!", "செயல்!!!"] as const;
 
 const activityIcons: LucideIcon[] = [Radio, Clapperboard, Code2, Network];
 const principleIcons: LucideIcon[] = [ShieldCheck, Scale, Users, Eye];
@@ -97,7 +85,8 @@ function HomePage() {
 
   return (
     <main className="home-page" lang={language}>
-      <section className="home-banner" aria-labelledby="banner-title">
+      <section className="home-banner" aria-label={t(homeCopy.heroTitle)}>
+        <h1 className="sr-only">{t(homeCopy.heroTitle)}</h1>
         <div
           className="home-banner__stage"
           role="region"
@@ -113,18 +102,6 @@ function HomePage() {
           onBlurCapture={() => setIsPaused(false)}
         >
           <div className="home-banner__viewport">
-            <div className="home-banner__vignette" aria-hidden="true" />
-            <div className="home-banner__slogan" aria-label={bannerSloganLines.join(" ")}>
-              {bannerSloganLines.map((word, index) => (
-                <span
-                  className="home-banner__slogan-line"
-                  style={{ animationDelay: `${index * 130}ms` }}
-                  key={word}
-                >
-                  {word}
-                </span>
-              ))}
-            </div>
             <div
               className="home-banner__track"
               style={{ transform: `translate3d(-${activeSlide * 100}%, 0, 0)` }}
@@ -135,66 +112,35 @@ function HomePage() {
                   className={`home-banner__slide${index === activeSlide ? " is-active" : ""}`}
                   aria-hidden={index !== activeSlide}
                 >
-                  <img
-                    className="home-banner__image"
-                    src={slide.src}
-                    alt={t(slide.alt)}
-                    loading="eager"
-                    decoding="async"
-                  />
+                  <div className="home-banner__media">
+                    <picture className="home-banner__picture">
+                      <source
+                        media="(max-width: 767px)"
+                        srcSet={slide.mobileSrc}
+                        width={slide.mobileWidth}
+                        height={slide.mobileHeight}
+                      />
+                      <img
+                        className="home-banner__image"
+                        src={slide.src}
+                        alt={t(slide.alt)}
+                        width={slide.width}
+                        height={slide.height}
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </picture>
+                    {joinAction && (
+                      <Button asChild size="lg" className="home-banner__join-btn">
+                        <Link to={joinAction.to}>
+                          <span>{t(joinAction.label)}</span>
+                          <ArrowRight aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="section-inner home-banner__panel-wrap">
-          <div className="home-banner__content">
-            <div className="home-banner__headline-col">
-              <p className="eyebrow home-banner__eyebrow">
-                <span className="home-banner__beacon" aria-hidden="true" />
-                <Sparkles className="home-banner__eyebrow-icon" aria-hidden="true" />
-                <span>
-                  {language === "en"
-                    ? "Latchiya Jananayaka Katchi · IT Wing"
-                    : "லட்சிய ஜனநாயகக் கட்சி · தகவல் தொழில்நுட்ப அணி"}
-                </span>
-              </p>
-              <h1 id="banner-title">{t(homeCopy.heroTitle)}</h1>
-              <div className="home-banner__actions">
-                {exploreAction && (
-                  <Button asChild size="lg" className="hero-cta-primary">
-                    <Link to={exploreAction.to}>
-                      {t(exploreAction.label)} <ArrowRight aria-hidden="true" />
-                    </Link>
-                  </Button>
-                )}
-                {joinAction && (
-                  <Button asChild size="lg" variant="outline" className="hero-cta-secondary">
-                    <Link to={joinAction.to}>
-                      {t(joinAction.label)} <ArrowRight aria-hidden="true" />
-                    </Link>
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            <div className="home-banner__copy-col">
-              <p className="home-banner__description">{t(homeCopy.heroBody)}</p>
-              <div className="home-banner__pillars" aria-label={t(homeCopy.quickLinksTitle)}>
-                <Link to="/mission-vision" className="home-banner__pillar-chip">
-                  {t(contentPages["/mission-vision"].title)}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-                <Link to="/digital-connect" className="home-banner__pillar-chip">
-                  {t(contentPages["/digital-connect"].title)}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-                <Link to="/leadership" className="home-banner__pillar-chip">
-                  {t(contentPages["/leadership"].title)}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </div>
             </div>
           </div>
         </div>
