@@ -76,6 +76,8 @@ describe("Subpages bilingual rendering and accessibility", () => {
       const menuBtn = rootEl.querySelector(".mobile-menu-toggle");
       expect(menuBtn?.getAttribute("aria-controls")).toBe("main-nav");
       expect(rootEl.querySelector("#main-nav")).not.toBeNull();
+      expect(rootEl.querySelector("#main-nav .site-nav__language .language-toggle")).not.toBeNull();
+      expect(rootEl.querySelector(".site-header__tools .language-toggle")).not.toBeNull();
 
       if (routePath !== "/leadership") {
         expect(rootEl.textContent).toContain(page.title.en);

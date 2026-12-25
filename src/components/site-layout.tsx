@@ -153,8 +153,40 @@ function BrandLogo({ className }: { className: string }) {
   );
 }
 
-function SiteHeader() {
+function LanguageToggle({ className }: { className?: string }) {
   const { language, setLanguage } = useLanguage();
+
+  return (
+    <div
+      className={className ? `language-toggle ${className}` : "language-toggle"}
+      role="group"
+      aria-label={language === "en" ? "Language" : "மொழி"}
+    >
+      <Globe className="language-toggle__icon" aria-hidden="true" />
+      <Button
+        type="button"
+        size="sm"
+        variant={language === "en" ? "default" : "ghost"}
+        aria-pressed={language === "en"}
+        onClick={() => setLanguage("en")}
+      >
+        English
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant={language === "ta" ? "default" : "ghost"}
+        aria-pressed={language === "ta"}
+        onClick={() => setLanguage("ta")}
+      >
+        தமிழ்
+      </Button>
+    </div>
+  );
+}
+
+function SiteHeader() {
+  const { language } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const text = (value: { en: string; ta: string }) => value[language];
 
@@ -201,34 +233,16 @@ function SiteHeader() {
               {text(item.label)}
             </Link>
           ))}
+          <div className="site-nav__language">
+            <span className="site-nav__language-label">
+              {language === "en" ? "Language" : "மொழி"}
+            </span>
+            <LanguageToggle className="site-nav__language-toggle" />
+          </div>
         </nav>
 
         <div className="site-header__tools">
-          <div
-            className="language-toggle"
-            role="group"
-            aria-label={language === "en" ? "Language" : "மொழி"}
-          >
-            <Globe className="language-toggle__icon" aria-hidden="true" />
-            <Button
-              type="button"
-              size="sm"
-              variant={language === "en" ? "default" : "ghost"}
-              aria-pressed={language === "en"}
-              onClick={() => setLanguage("en")}
-            >
-              English
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={language === "ta" ? "default" : "ghost"}
-              aria-pressed={language === "ta"}
-              onClick={() => setLanguage("ta")}
-            >
-              தமிழ்
-            </Button>
-          </div>
+          <LanguageToggle />
           <Button
             type="button"
             variant="outline"
