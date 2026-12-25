@@ -4010,18 +4010,26 @@
   }
 
   .site-header__tools {
-    gap: 0.35rem;
+    gap: 0.3rem;
   }
 
-  .language-toggle__icon {
+  .site-header__tools .language-toggle {
+    gap: 0.1rem;
+    padding: 0.14rem;
+    border-radius: calc(var(--radius-lg) - 2px);
+  }
+
+  .site-header__tools .language-toggle__icon {
     display: none;
   }
 
-  .language-toggle button {
-    min-width: 2.85rem;
-    height: 1.85rem;
-    padding-inline: 0.5rem;
-    font-size: 0.74rem;
+  .site-header__tools .language-toggle button {
+    min-width: 2.35rem;
+    height: 1.5rem;
+    padding-inline: 0.42rem;
+    border-radius: calc(var(--radius-lg) - 5px);
+    font-size: 0.66rem;
+    line-height: 1;
   }
 
   .site-nav.is-open,
@@ -4285,53 +4293,69 @@
 
 @media (max-width: 420px) {
   .site-header__inner {
-    gap: 0.55rem;
+    min-height: 4.25rem;
+    padding-block: 0.5rem;
+    gap: 0.4rem;
   }
 
   .brand {
-    flex: 1 1 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.42rem;
+  }
+
+  .brand__mark {
+    height: 2.35rem;
   }
 
   .site-header__tools {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-    padding-top: 0.45rem;
-    border-top: 1px solid color-mix(in oklch, var(--border), transparent 45%);
+    width: auto;
+    margin-left: auto;
+    gap: 0.25rem;
+    padding-top: 0;
+    border-top: 0;
   }
 
-  .language-toggle button {
-    min-width: 3.4rem;
-    height: 2.1rem;
-    font-size: 0.78rem;
+  .site-header__tools .language-toggle {
+    padding: 0.12rem;
+    gap: 0.08rem;
+  }
+
+  .site-header__tools .language-toggle button {
+    min-width: 2.05rem;
+    height: 1.38rem;
+    padding-inline: 0.34rem;
+    font-size: 0.62rem;
   }
 
   .mobile-menu-toggle {
-    min-width: 2.5rem;
-    min-height: 2.5rem;
+    width: 2.15rem;
+    height: 2.15rem;
+    min-width: 2.15rem;
+    min-height: 2.15rem;
   }
 }
 
 @media (max-width: 380px) {
   .brand__mark {
     width: auto;
-    height: 2.6rem;
+    height: 2.2rem;
   }
 
   .brand__text strong {
-    font-size: 0.9rem;
-  }
-
-  .brand__text small {
-    font-size: 0.74rem;
-  }
-
-  .site-shell[data-language="ta"] .brand__text strong {
     font-size: 0.82rem;
   }
 
+  .brand__text small {
+    font-size: 0.68rem;
+  }
+
+  .site-shell[data-language="ta"] .brand__text strong {
+    font-size: 0.76rem;
+  }
+
   .site-shell[data-language="ta"] .brand__text small {
-    font-size: 0.7rem;
+    font-size: 0.64rem;
   }
 
   .home-stats,
