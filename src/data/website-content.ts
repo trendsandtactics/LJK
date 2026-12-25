@@ -252,6 +252,56 @@ export const leadershipProfile = {
       ),
     },
   ],
+  managingDirector: {
+    eyebrow: c("Founder & Managing Director", "நிறுவனர் & நிர்வாக இயக்குநர்"),
+    designation: c(
+      "FOUNDER, PRESIDENT & MANAGING DIRECTOR",
+      "நிறுவனர், தலைவர் & நிர்வாக இயக்குநர்",
+    ),
+    name: c("Jose Charles Martin (JCM)", "ஜோஸ் சார்லஸ் மார்ட்டின் (JCM)"),
+    subtitle: c(
+      "Founder & President, Latchiya Jananayaka Katchi (LJK) · Member of the Legislative Assembly (MLA), Kamaraj Nagar, Puducherry",
+      "நிறுவனர் & தலைவர், லட்சிய ஜனநாயகக் கட்சி (LJK) · சட்டமன்ற உறுப்பினர் (MLA), காமராஜர் நகர், புதுச்சேரி",
+    ),
+    portrait: "/Leader.JPG",
+    paragraphs: [
+      c(
+        "Jose Charles Martin is a visionary leader, entrepreneur, and public servant committed to building a prosperous, people-first Puducherry. Driven by the belief that accountable governance and economic empowerment go hand in hand, he founded the Latchiya Jananayaka Katchi (LJK) on December 14, 2025, to champion grassroots development, transparent administration, and youth employment.",
+        "ஜோஸ் சார்லஸ் மார்ட்டின் வளமான, மக்கள் நலன் சார்ந்த புதுச்சேரியை உருவாக்க அர்ப்பணித்துக் கொண்ட தொலைநோக்குத் தலைவரும், தொழில்முனைவோரும், மக்கள் சேவகரும் ஆவார். பொறுப்புக்கூறும் ஆட்சியும் பொருளாதார மேம்பாடும் இணைந்து செல்ல வேண்டும் என்ற நம்பிக்கையால் உந்தப்பட்டு, அடிமட்ட வளர்ச்சி, வெளிப்படையான நிர்வாகம் மற்றும் இளைஞர் வேலைவாய்ப்பை முன்னெடுக்க டிசம்பர் 14, 2025 அன்று லட்சிய ஜனநாயகக் கட்சியை (LJK) நிறுவினார்.",
+      ),
+      c(
+        "In the 2026 Puducherry Legislative Assembly elections, he earned the trust of the people of Kamaraj Nagar, winning a decisive mandate to represent the constituency. As an MLA, his primary focus remains strengthening livelihood support for fishermen, women, and small traders, improving healthcare and education infrastructure, and safeguarding public welfare.",
+        "2026 புதுச்சேரி சட்டமன்றத் தேர்தலில் காமராஜர் நகர் மக்களின் நம்பிக்கையைப் பெற்று, அந்தத் தொகுதியின் பிரதிநிதியாகத் தீர்மானகரமான வெற்றியைப் பெற்றார். சட்டமன்ற உறுப்பினராக, மீனவர்கள், பெண்கள் மற்றும் சிறு வணிகர்களின் வாழ்வாதார ஆதரவை வலுப்படுத்துதல், சுகாதாரம் மற்றும் கல்வி உட்கட்டமைப்பை மேம்படுத்துதல் மற்றும் பொது நலனைப் பாதுகாத்தல் ஆகியவை அவரது முதன்மை நோக்கங்களாக உள்ளன.",
+      ),
+      c(
+        "Beyond public service, Jose Charles Martin brings decades of executive leadership as the Managing Director of the Martin Group and Chairman & Managing Director of the Charles Group of Companies. Under his stewardship, his ventures—including South Star Rail, India's first private tourist train operator under the 'Bharat Gaurav' initiative—have earned national recognition for innovation. A dedicated philanthropist, he actively supports school adoption programs, disaster relief, and STEM initiatives such as the Dr. APJ Abdul Kalam Satellite Launch Vehicle Mission.",
+        "மக்கள் சேவைக்கு அப்பால், மார்ட்டின் குழுமத்தின் நிர்வாக இயக்குநராகவும், சார்லஸ் குழும நிறுவனங்களின் தலைவர் மற்றும் நிர்வாக இயக்குநராகவும் பல தசாப்த நிர்வாகத் தலைமை அனுபவத்தைக் கொண்டுள்ளார். அவரது வழிநடத்துதலில் ‘பாரத் கவுரவ்’ திட்டத்தின் கீழ் இந்தியாவின் முதல் தனியார் சுற்றுலா ரயில் நிறுவனமான சவுத் ஸ்டார் ரெயில் உள்ளிட்ட அவரது நிறுவனங்கள் புதுமைக்கான தேசிய அங்கீகாரத்தைப் பெற்றுள்ளன. அர்ப்பணிப்புள்ள கொடையாளியாக, பள்ளி தத்தெடுப்புத் திட்டங்கள், பேரிடர் நிவாரணம் மற்றும் டாக்டர் ஏ.பி.ஜே. அப்துல் கலாம் செயற்கைக்கோள் ஏவுகணைத் திட்டம் போன்ற STEM முயற்சிகளையும் தீவிரமாக ஆதரித்து வருகிறார்.",
+      ),
+      c(
+        "Through LJK, Jose Charles Martin is dedicated to transforming Puducherry into a model of modern urban growth, clean living, and inclusive opportunity for every citizen.",
+        "LJK மூலம், ஒவ்வொரு குடிமகனுக்கும் நவீன நகர்ப்புற வளர்ச்சி, தூய்மையான வாழ்க்கை மற்றும் அனைவரையும் உள்ளடக்கிய வாய்ப்புகளைக் கொண்ட முன்மாதிரி மாநிலமாக புதுச்சேரியை மாற்றுவதற்கு ஜோஸ் சார்லஸ் மார்ட்டின் அர்ப்பணிப்புடன் பணியாற்றி வருகிறார்.",
+      ),
+    ],
+    pillars: [
+      c("Grassroots Development", "அடிமட்ட வளர்ச்சி"),
+      c("Executive Leadership", "நிர்வாகத் தலைமை"),
+      c("Philanthropy & STEM", "சமூக சேவை & STEM"),
+    ],
+    highlights: [
+      {
+        label: c("Executive Role", "நிர்வாகப் பொறுப்பு"),
+        value: c("MD, Martin Group · CMD, Charles Group", "MD, மார்ட்டின் குழுமம் · CMD, சார்லஸ் குழுமம்"),
+      },
+      {
+        label: c("LJK Founded", "LJK தொடக்கம்"),
+        value: c("December 14, 2025", "டிசம்பர் 14, 2025"),
+      },
+      {
+        label: c("Constituency", "தொகுதி"),
+        value: c("Kamaraj Nagar MLA, Puducherry", "காமராஜர் நகர் MLA, புதுச்சேரி"),
+      },
+    ],
+  },
   generalSecretary: {
     eyebrow: c("State Leadership · Tamil Nadu", "மாநிலத் தலைமை · தமிழ்நாடு"),
     designation: c("GENERAL SECRETARY", "GENERAL SECRETARY · பொதுச்செயலாளர்"),

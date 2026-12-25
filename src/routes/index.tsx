@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
+import { AboutSection } from "@/components/about-section";
 import { SocialLinks } from "@/components/social-links";
 import { StateLeadershipSection } from "@/components/state-leadership";
 import { Button } from "@/components/ui/button";
@@ -146,6 +147,8 @@ function HomePage() {
         </div>
       </section>
 
+      <AboutSection />
+
       {keyActivitiesSection?.items && (
         <section className="activities-section" aria-labelledby="home-activities-title">
           <div className="section-inner">
@@ -184,33 +187,66 @@ function HomePage() {
       )}
 
       {principlesSection?.items && (
-        <section className="principles-section" aria-labelledby="home-principles-title">
-          <div className="section-inner">
-            <div className="principles-section__heading">
+        <section
+          className="principles-section"
+          aria-labelledby="home-principles-title"
+        >
+          {/* Background artwork */}
+          <div className="principles-section__background" aria-hidden="true" />
+
+          <div className="section-inner principles-section__content">
+            {/* Heading */}
+            <header className="principles-section__heading">
               <div className="principles-section__heading-copy">
-                <p className="eyebrow">{t(contentPages["/ideology"].eyebrow)}</p>
-                <h2 id="home-principles-title">{t(principlesSection.title)}</h2>
-                <p className="principles-section__lead">{t(contentPages["/ideology"].lead)}</p>
+                <p className="principles-section__eyebrow">
+                  <span />
+                  {t(contentPages["/ideology"].eyebrow)}
+                </p>
+
+                <h2 id="home-principles-title">
+                  {t(principlesSection.title)}
+                </h2>
+
+                <div className="principles-section__title-accent" />
+
+                <p className="principles-section__lead">
+                  {t(contentPages["/ideology"].lead)}
+                </p>
               </div>
-              <Link to="/ideology" className="text-action">
-                {t(contentPages["/ideology"].title)} <ArrowRight aria-hidden="true" />
+
+              <Link to="/ideology" className="principles-section__action">
+                <span>{t(contentPages["/ideology"].title)}</span>
+                <ArrowRight aria-hidden="true" />
               </Link>
-            </div>
+            </header>
+
+            {/* Principles */}
             <div className="principles-grid">
               {principlesSection.items.map((item, index) => {
                 const Icon = principleIcons[index] ?? ShieldCheck;
+
                 return (
                   <article className="principle-card" key={item.title.en}>
-                    <span className="principle-card__icon" aria-hidden="true">
-                      <Icon />
-                    </span>
+                    <div className="principle-card__icon-wrap">
+                      <span className="principle-card__icon" aria-hidden="true">
+                        <Icon />
+                      </span>
+                    </div>
+
                     <div className="principle-card__body">
                       <span className="principle-card__number">
                         {String(index + 1).padStart(2, "0")}
                       </span>
+
                       <h3>{t(item.title)}</h3>
+
                       <p>{t(item.body)}</p>
                     </div>
+
+                    <span
+                      className="principle-card__corner"
+                      aria-hidden="true"
+                    />
                   </article>
                 );
               })}
@@ -219,33 +255,55 @@ function HomePage() {
         </section>
       )}
 
-      {missionGoalsSection?.listItems && (
-        <section className="mission-section" aria-labelledby="home-mission-title">
-          <div className="section-inner">
-            <article className="mission-goals-card mission-goals-card--home">
-              <div className="mission-goals-card__top">
-                <div className="mission-goals-card__head">
-                  <p className="eyebrow content-page__eyebrow">
-                    {language === "en" ? "5 Key Goals" : "5 முக்கிய இலக்குகள்"}
-                  </p>
-                  <h2 id="home-mission-title">{t(missionGoalsSection.title)}</h2>
-                </div>
-                <Link to="/mission-vision" className="text-action">
-                  {t(contentPages["/mission-vision"].title)} <ArrowRight aria-hidden="true" />
-                </Link>
-              </div>
-              <ol className="mission-goals-list">
-                {missionGoalsSection.listItems.map((item, idx) => (
-                  <li className="mission-goals-item" key={item.en}>
-                    <span className="mission-goals-item__num">{idx + 1}</span>
-                    <p>{t(item)}</p>
-                  </li>
-                ))}
-              </ol>
-            </article>
+{missionGoalsSection?.listItems && (
+  <section
+    className="mission-section"
+    aria-labelledby="home-mission-title"
+    style={{
+      backgroundImage: "url('/images/our-mission-bg.png')",
+    }}
+  >
+    <div className="mission-section__overlay" />
+
+    <div className="section-inner mission-section__content">
+      <article className="mission-goals-card mission-goals-card--home">
+
+        <div className="mission-goals-card__top">
+          <div className="mission-goals-card__head">
+            <p className="eyebrow content-page__eyebrow">
+              {language === "en"
+                ? "5 Key Goals"
+                : "5 முக்கிய இலக்குகள்"}
+            </p>
+
+            <h2 id="home-mission-title">
+              {t(missionGoalsSection.title)}
+            </h2>
           </div>
-        </section>
-      )}
+
+          <Link to="/mission-vision" className="text-action">
+            {t(contentPages["/mission-vision"].title)}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
+
+        <ol className="mission-goals-list">
+          {missionGoalsSection.listItems.map((item, idx) => (
+            <li className="mission-goals-item" key={item.en}>
+              <span className="mission-goals-item__num">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+
+              <p>{t(item)}</p>
+            </li>
+          ))}
+        </ol>
+
+      </article>
+    </div>
+  </section>
+)}
+
 
       <StateLeadershipSection id="home-state-leadership" showAction />
 
