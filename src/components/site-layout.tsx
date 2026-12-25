@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type PropsWithChildren 
 import { ArrowUp, Globe, Menu, X } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 
-import { FlagCursor } from "@/components/flag-cursor";
+import { GlowCursor } from "@/components/glow-cursor";
 import { SocialLinks } from "@/components/social-links";
 import { WelcomePopup } from "@/components/welcome-popup";
 import { Button } from "@/components/ui/button";
@@ -72,7 +72,12 @@ export function SiteLayout({ children }: PropsWithChildren) {
         <SiteFooter />
         <BackToTopButton />
         <WelcomePopup />
-        <FlagCursor />
+        <GlowCursor
+          className="glow-cursor--overlay"
+          color="#efbf04"
+          secondaryColor="#c8860a"
+          theme="light"
+        />
       </div>
     </LanguageContext.Provider>
   );

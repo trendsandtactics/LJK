@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-const FLAG_IMAGE_URL = "/Flag.eafb439314ecee14573d.png";
-
 function resolveHoverInteractive(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
     return false;
@@ -17,8 +15,8 @@ function resolveHoverInteractive(target: EventTarget | null): boolean {
 }
 
 /**
- * Custom single-image flag cursor with subtle hover and click feedback
- * using Flag.eafb439314ecee14573d.png.
+ * Custom animated flag-color cursor using the LJK flag palette
+ * (deep blue, gold, red, and white) with hover and click feedback.
  */
 export function FlagCursor() {
   const [position, setPosition] = useState({ x: -100, y: -100 });
@@ -139,14 +137,22 @@ export function FlagCursor() {
   return (
     <div className="flag-cursor-root" aria-hidden="true">
       {hasPointer && (
-        <div
-          className={`flag-cursor-dot ${isHovering ? "hovering" : "normal"} ${isClicking ? "clicking" : ""}`}
-          style={{
-            left: `${position.x}px`,
-            top: `${position.y}px`,
-            backgroundImage: `url('${FLAG_IMAGE_URL}')`,
-          }}
-        />
+        <>
+          <div
+            className={`flag-cursor-ring ${isHovering ? "hovering" : "normal"} ${isClicking ? "clicking" : ""}`}
+            style={{
+              left: `${position.x}px`,
+              top: `${position.y}px`,
+            }}
+          />
+          <div
+            className={`flag-cursor-dot ${isHovering ? "hovering" : "normal"} ${isClicking ? "clicking" : ""}`}
+            style={{
+              left: `${position.x}px`,
+              top: `${position.y}px`,
+            }}
+          />
+        </>
       )}
     </div>
   );
