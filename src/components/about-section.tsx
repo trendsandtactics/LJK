@@ -1,39 +1,14 @@
-import {
-  ArrowUpRight,
-  HandHeart,
-  Scale,
-  Users,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/components/site-layout";
+import { contentPages } from "@/data/website-content";
 
 export interface AboutSectionProps {
   leaderImage?: string;
   flagImage?: string;
   backgroundImage?: string;
 }
-
-const coreValues = [
-  {
-    icon: Users,
-    en: "People's Welfare",
-    ta: "மக்கள் நலன்",
-    number: "01",
-  },
-  {
-    icon: Scale,
-    en: "Social Justice",
-    ta: "சமூக நீதி",
-    number: "02",
-  },
-  {
-    icon: HandHeart,
-    en: "Public Welfare Governance",
-    ta: "பொதுநல நிர்வாகம்",
-    number: "03",
-  },
-] as const;
 
 export function AboutSection({
   leaderImage = "/Leader.JPG",
@@ -42,6 +17,8 @@ export function AboutSection({
 }: AboutSectionProps) {
   const { language } = useLanguage();
   const isTamil = language === "ta";
+  const aboutPage = contentPages["/about-us"];
+  const whatWeDo = aboutPage.sections[0];
 
   return (
     <section
@@ -162,53 +139,24 @@ export function AboutSection({
             {/* Main description */}
             <div className="max-w-[650px] space-y-4 sm:space-y-5">
               <p className="text-[15px] font-medium leading-[1.85] text-slate-800 sm:text-[17px] sm:leading-[1.9]">
-                {isTamil
-                  ? "லட்சிய ஜனநாயக கட்சி (LJK) என்பது மக்களின் நலன், சமூக நீதி மற்றும் பொதுநல நிர்வாகத்தை மையமாகக் கொண்டு செயல்படும் மக்கள் இயக்கமாகும்."
-                  : "Latchiya Jananayaka Katchi (LJK) is a people's movement centered on public welfare, social justice, and accountable governance."}
+                {aboutPage.lead[language]}
               </p>
 
-              <p className="text-sm leading-[1.9] text-slate-600 sm:text-base sm:leading-[2]">
-                {isTamil
-                  ? "தமிழகத்தின் முன்னேற்றம், சமத்துவம் மற்றும் அனைவருக்குமான வளர்ச்சியை நோக்கமாகக் கொண்டு மக்கள் நலன் சார்ந்த செயல்பாடுகளை முன்னெடுப்பதே எங்கள் நோக்கம்."
-                  : "Our mission is to advance people-first initiatives focused on Tamil Nadu's progress, equality, and inclusive growth for all."}
-              </p>
-            </div>
-
-            {/* CORE VALUES */}
-            <div className="mt-7 grid grid-cols-1 gap-3.5 sm:mt-9 sm:grid-cols-3 sm:gap-4">
-              {coreValues.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <div
-                    key={item.number}
-                    className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-[0_8px_24px_-14px_rgba(16,35,75,0.18)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:bg-white hover:shadow-[0_18px_36px_-14px_rgba(16,35,75,0.22)] sm:p-5"
-                  >
-                    <div className="mb-3.5 flex items-center justify-between sm:mb-5">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10234b] text-yellow-400 shadow-sm transition-all duration-300 group-hover:bg-yellow-400 group-hover:text-[#10234b] sm:h-12 sm:w-12">
-                        <Icon className="h-5 w-5 sm:h-[22px] sm:w-[22px]" strokeWidth={1.9} aria-hidden="true" />
-                      </div>
-
-                      <span className="text-xs font-bold tracking-wider text-slate-300 transition-colors group-hover:text-yellow-500">
-                        {item.number}
-                      </span>
-                    </div>
-
-                    <h3 className="text-[15px] font-bold leading-snug text-[#10234b] sm:text-base">
-                      {isTamil ? item.ta : item.en}
-                    </h3>
-
-                    <p className="mt-1 text-xs font-medium text-slate-500">
-                      {isTamil ? item.en : item.ta}
+              {whatWeDo && (
+                <div className="space-y-2 pt-1">
+                  <h3 className="text-lg font-extrabold tracking-tight text-[#10234b] sm:text-xl">
+                    {whatWeDo.title[language]}
+                  </h3>
+                  {whatWeDo.paragraphs?.map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className="text-sm leading-[1.9] text-slate-600 sm:text-base sm:leading-[2]"
+                    >
+                      {paragraph[language]}
                     </p>
-
-                    <div
-                      aria-hidden="true"
-                      className="absolute bottom-0 left-0 h-1 w-0 bg-yellow-400 transition-all duration-300 group-hover:w-full"
-                    />
-                  </div>
-                );
-              })}
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* CTA */}

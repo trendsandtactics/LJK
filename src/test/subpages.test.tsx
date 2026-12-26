@@ -103,8 +103,17 @@ describe("Subpages bilingual rendering and accessibility", () => {
     },
   );
 
-  it("syncs area-of-interest pills with form checkboxes and renders all Self Profile Form sections on /join-it-wing", async () => {
+  it("renders Self Profile Form directly on /join-it-wing without breadcrumb, office-use box, or extra sections", async () => {
     const { container: rootEl, root } = await renderSubpage("/join-it-wing");
+
+    // Home breadcrumb link, intro guide, areas card, CTA, progress jump bar, and office-use box removed
+    expect(rootEl.querySelector('nav[aria-label="Breadcrumb"]')).toBeNull();
+    expect(rootEl.querySelector(".join-breadcrumb-bar")).toBeNull();
+    expect(rootEl.querySelector(".join-guide-card")).toBeNull();
+    expect(rootEl.querySelector(".join-areas-card")).toBeNull();
+    expect(rootEl.querySelector(".subpage-cta")).toBeNull();
+    expect(rootEl.querySelector(".profile-progress-bar")).toBeNull();
+    expect(rootEl.querySelector(".office-use-box")).toBeNull();
 
     expect(rootEl.textContent).toContain("சுய விவரப் படிவம்");
     expect(rootEl.textContent).toContain("SELF PROFILE FORM");
@@ -116,8 +125,8 @@ describe("Subpages bilingual rendering and accessibility", () => {
     expect(rootEl.textContent).toContain("SOCIAL MEDIA DETAILS");
     expect(rootEl.textContent).toContain("SKILLS & CONTRIBUTION");
     expect(rootEl.textContent).toContain("DECLARATION");
-    expect(rootEl.textContent).toContain("FOR OFFICE USE ONLY");
-    expect(rootEl.textContent).toContain("Authorised Signature");
+    expect(rootEl.textContent).not.toContain("FOR OFFICE USE ONLY");
+    expect(rootEl.textContent).not.toContain("Authorised Signature");
 
     const requiredIds = [
       "applicantPhoto",
@@ -158,30 +167,25 @@ describe("Subpages bilingual rendering and accessibility", () => {
       expect(rootEl.querySelector(`#${id}`), `Missing field #${id}`).not.toBeNull();
     }
 
-    const designPill = Array.from(rootEl.querySelectorAll(".join-area-pill")).find((btn) =>
-      btn.textContent?.includes("Graphic Design"),
-    ) as HTMLButtonElement | undefined;
-    expect(designPill).toBeDefined();
-    expect(designPill?.getAttribute("aria-pressed")).toBe("false");
-
-    await act(async () => {
-      designPill?.click();
-    });
-
-    expect(designPill?.getAttribute("aria-pressed")).toBe("true");
     const checkbox = rootEl.querySelector(
       'input[type="checkbox"][name="interest"][value="Graphic Design"]',
     ) as HTMLInputElement | null;
+    expect(checkbox).not.toBeNull();
+
+    await act(async () => {
+      checkbox?.click();
+    });
+
     expect(checkbox?.checked).toBe(true);
     expect(rootEl.textContent).toContain("1 selected");
 
-    const otherPill = Array.from(rootEl.querySelectorAll(".join-area-pill")).find((btn) =>
-      btn.textContent?.includes("Other"),
-    ) as HTMLButtonElement | undefined;
-    expect(otherPill).toBeDefined();
+    const otherCheckbox = rootEl.querySelector(
+      'input[type="checkbox"][name="interest"][value="Other"]',
+    ) as HTMLInputElement | null;
+    expect(otherCheckbox).not.toBeNull();
 
     await act(async () => {
-      otherPill?.click();
+      otherCheckbox?.click();
     });
 
     expect(rootEl.querySelector("#otherSkill")).not.toBeNull();

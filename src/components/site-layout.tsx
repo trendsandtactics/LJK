@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useState, type PropsWithChildren 
 import { ArrowUp, Globe, Menu, X } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 
-import { GlowCursor } from "@/components/glow-cursor";
 import { SocialLinks } from "@/components/social-links";
 import { WelcomePopup } from "@/components/welcome-popup";
 import { Button } from "@/components/ui/button";
@@ -72,12 +71,6 @@ export function SiteLayout({ children }: PropsWithChildren) {
         <SiteFooter />
         <BackToTopButton />
         <WelcomePopup />
-        <GlowCursor
-          className="glow-cursor--overlay"
-          color="#efbf04"
-          secondaryColor="#c8860a"
-          theme="light"
-        />
       </div>
     </LanguageContext.Provider>
   );
@@ -217,8 +210,12 @@ function SiteHeader() {
         >
           <BrandLogo className="brand__mark" />
           <span className="brand__text">
-            <strong>{language === "en" ? "IT WING" : "தகவல் தொழில்நுட்ப அணி"}</strong>
-            <small>{language === "en" ? "Latchiya Jananayaka Katchi" : "லட்சிய ஜனநாயகக் கட்சி"}</small>
+            <strong>
+              {language === "en" ? "Latchiya Jananayaka Katchi" : "லட்சிய ஜனநாயகக் கட்சி"}
+            </strong>
+            <small>
+              {language === "en" ? "IT Wing · Tamil Nadu" : "தகவல் தொழில்நுட்ப அணி · தமிழ்நாடு"}
+            </small>
           </span>
         </Link>
 

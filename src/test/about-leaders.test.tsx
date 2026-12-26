@@ -105,7 +105,7 @@ describe("Guiding leaders showcase and hero banner", () => {
     const mobileBannerFile = path.resolve(
       process.cwd(),
       "public",
-      "Ljktamilnaduhomebanner-mobile.jpg",
+      "Ljktamilnaduhomebanner-mobile.png",
     );
     expect(fs.existsSync(mobileBannerFile)).toBe(true);
 
@@ -117,7 +117,7 @@ describe("Guiding leaders showcase and hero banner", () => {
       expect(slide.querySelectorAll("img")).toHaveLength(1);
       const source = slide.querySelector("picture source");
       expect(source?.getAttribute("media")).toBe("(max-width: 767px)");
-      expect(source?.getAttribute("srcset")).toBe("/Ljktamilnaduhomebanner-mobile.jpg");
+      expect(source?.getAttribute("srcset")).toBe("/Ljktamilnaduhomebanner-mobile.png");
       expect(slide.querySelector("picture img")?.getAttribute("src")).toBe(
         "/Ljktamilnaduhomebanner.png",
       );
@@ -172,6 +172,29 @@ describe("Guiding leaders showcase and hero banner", () => {
     });
   });
 
+  it("renders Latchiya Jananayaka Katchi first and IT Wing · Tamil Nadu below in the header", async () => {
+    const { container: rootEl, root } = await renderRoute("/");
+    const brandText = rootEl.querySelector(".site-header .brand__text");
+    expect(brandText?.querySelector("strong")?.textContent).toBe("Latchiya Jananayaka Katchi");
+    expect(brandText?.querySelector("small")?.textContent).toBe("IT Wing · Tamil Nadu");
+
+    const tamilButton = Array.from(
+      rootEl.querySelectorAll(".site-header__tools .language-toggle button"),
+    ).find((button) => button.textContent?.trim() === "தமிழ்") as HTMLButtonElement | undefined;
+    expect(tamilButton).toBeDefined();
+
+    await act(async () => {
+      tamilButton?.click();
+    });
+
+    expect(brandText?.querySelector("strong")?.textContent).toBe("லட்சிய ஜனநாயகக் கட்சி");
+    expect(brandText?.querySelector("small")?.textContent).toBe("தகவல் தொழில்நுட்ப அணி · தமிழ்நாடு");
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
   it("excludes Digital Connect, Join the IT Wing, and Contact Us from the header menu", async () => {
     const { container: rootEl, root } = await renderRoute("/");
     const headerHrefs = Array.from(rootEl.querySelectorAll(".site-header .site-nav a")).map(
@@ -214,28 +237,35 @@ describe("Guiding leaders showcase and hero banner", () => {
     });
   });
 
-  it("renders Jose Charles Martin leadership page with Leader.JPG, quote, and 3 milestones", async () => {
-    const portraitFile = path.resolve(process.cwd(), "public", "Leader.JPG");
-    expect(fs.existsSync(portraitFile)).toBe(true);
-
+  it("renders streamlined leadership page with title banner, state leadership, and 3 promises", async () => {
     const { container: rootEl, root } = await renderRoute("/leadership");
 
-    expect(rootEl.textContent).toContain("Jose Charles Martin (JCM)");
-    expect(rootEl.textContent).toContain("From enterprise to public service");
-    expect(rootEl.textContent).toContain("From Humble Roots to Global Enterprise");
-    expect(rootEl.textContent).toContain("Leaving Business for Full-Time Public Service");
-    expect(rootEl.textContent).toContain("Promises Proven Through Personal Action");
-    expect(rootEl.textContent).toContain("I will give Puducherry a development like Singapore.");
+    const h1 = rootEl.querySelector("h1");
+    expect(h1?.textContent).toBe("Leadership");
+
+    // Home breadcrumb link and removed sections must not render
+    expect(rootEl.querySelector('nav[aria-label="Breadcrumb"]')).toBeNull();
+    expect(rootEl.querySelector(".join-breadcrumb-bar")).toBeNull();
+    expect(rootEl.querySelector(".leadership-overview")).toBeNull();
+    expect(rootEl.querySelector("#leader-journey")).toBeNull();
+    expect(rootEl.querySelector(".home-cta")).toBeNull();
+
+    // State leadership appears before Promises/milestones
+    const stateEl = rootEl.querySelector("#leader-secretary");
+    const milestonesEl = rootEl.querySelector("#leader-milestones");
+    expect(stateEl).not.toBeNull();
+    expect(milestonesEl).not.toBeNull();
+    expect(
+      Boolean(
+        stateEl &&
+        milestonesEl &&
+        stateEl.compareDocumentPosition(milestonesEl) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
+
     expect(rootEl.textContent).toContain("₹100 Crore");
     expect(rootEl.textContent).toContain("Canal restored");
     expect(rootEl.textContent).toContain("A model state");
-
-    const portraitImg = rootEl.querySelector('.leadership-portrait img[src="/Leader.JPG"]');
-    expect(portraitImg).not.toBeNull();
-
-    const officialLink = rootEl.querySelector('a[href="https://ljkparty.com/"]');
-    expect(officialLink).not.toBeNull();
-    expect(officialLink?.getAttribute("target")).toBe("_blank");
 
     const nellaiFile = path.resolve(process.cwd(), "public", "Nellai jeeva ljk.JPG");
     const krishnaFile = path.resolve(process.cwd(), "public", "Krishna LJK.JPG");
@@ -246,18 +276,14 @@ describe("Guiding leaders showcase and hero banner", () => {
     expect(rootEl.textContent).toContain("Nellai Jeeva (Jeeva Gurusamy)");
     expect(rootEl.textContent).toContain("லட்சிய ஜனநாயகக் கட்சி தமிழ்நாடு பொதுச்செயலாளர்.");
     expect(rootEl.textContent).toContain("National Engineering College");
-    expect(
-      rootEl.querySelector(`img[src="${encodeURI("/Nellai jeeva ljk.JPG")}"]`),
-    ).not.toBeNull();
+    expect(rootEl.querySelector(`img[src="${encodeURI("/Nellai jeeva ljk.JPG")}"]`)).not.toBeNull();
 
     expect(rootEl.textContent).toContain("Krishnaaraj");
     expect(rootEl.textContent).not.toContain("Krishna LJK");
     expect(rootEl.textContent).toContain("STATE SECRETARY – IT WING");
     expect(rootEl.textContent).not.toContain("Deeds, Not Just Words");
     expect(rootEl.textContent).toContain("July 2026");
-    expect(
-      rootEl.querySelector(`img[src="${encodeURI("/Krishna LJK.JPG")}"]`),
-    ).not.toBeNull();
+    expect(rootEl.querySelector(`img[src="${encodeURI("/Krishna LJK.JPG")}"]`)).not.toBeNull();
 
     await act(async () => {
       root.unmount();

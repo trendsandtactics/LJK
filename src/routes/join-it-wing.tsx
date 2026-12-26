@@ -1,13 +1,9 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import {
   AlertCircle,
-  ArrowDown,
-  ArrowRight,
   Building2,
   Camera,
   Check,
-  CheckCircle2,
-  ClipboardCheck,
   Code2,
   Copy,
   Cpu,
@@ -19,23 +15,23 @@ import {
   Palette,
   PenTool,
   Printer,
+  RotateCcw,
   Share2,
-  Shield,
   Sparkles,
   Trash2,
   User,
-  UserPlus,
   type LucideIcon,
 } from "lucide-react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { useLanguage } from "@/components/site-layout";
 import { SocialIcon } from "@/components/social-links";
-import { SubpageCta, SubpageHero } from "@/components/subpage-shell";
+import { SubpageHero } from "@/components/subpage-shell";
 import { Button } from "@/components/ui/button";
 import { contentPages, type LocalizedText, type SocialChannelId } from "@/data/website-content";
 
 const page = contentPages["/join-it-wing"];
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 interface SkillOption {
   value: string;
@@ -66,12 +62,7 @@ const skillOptions: SkillOption[] = [
     ta: "புகைப்படம் மற்றும் வீடியோ பதிவு",
     icon: Camera,
   },
-  {
-    value: "Website Development",
-    en: "Website Development",
-    ta: "இணையதள உருவாக்கம்",
-    icon: Code2,
-  },
+  { value: "Website Development", en: "Website Development", ta: "இணையதள உருவாக்கம்", icon: Code2 },
   { value: "Technology & AI", en: "Technology & AI", ta: "தொழில்நுட்பம் மற்றும் AI", icon: Cpu },
   { value: "Other", en: "Other", ta: "மற்றவை", icon: Sparkles },
 ];
@@ -168,42 +159,6 @@ const socialFields: {
   },
 ];
 
-const sectionLinks: { id: string; num: string; en: string; ta: string; icon: LucideIcon }[] = [
-  { id: "section-personal", num: "01", en: "Personal", ta: "தனிப்பட்ட", icon: User },
-  { id: "section-party", num: "02", en: "Party", ta: "கட்சி", icon: Building2 },
-  { id: "section-address", num: "03", en: "Address", ta: "முகவரி", icon: MapPin },
-  { id: "section-social", num: "04", en: "Social", ta: "சமூக வலைதளம்", icon: Share2 },
-  { id: "section-skills", num: "05", en: "Skills", ta: "திறன்கள்", icon: Sparkles },
-  { id: "section-declaration", num: "06", en: "Declaration", ta: "உறுதிமொழி", icon: FileSignature },
-];
-
-const onboardingSteps: { step: string; title: LocalizedText; desc: LocalizedText }[] = [
-  {
-    step: "01",
-    title: { en: "Complete Self Profile Form", ta: "சுய விவரப் படிவத்தை நிரப்பவும்" },
-    desc: {
-      en: "Fill in personal, party, address, social media, and skill details.",
-      ta: "தனிப்பட்ட, கட்சி, முகவரி, சமூக வலைதள மற்றும் திறன் விவரங்களைப் பதிவு செய்யவும்.",
-    },
-  },
-  {
-    step: "02",
-    title: { en: "Authorised Review", ta: "அலுவலக பரிசீலனை" },
-    desc: {
-      en: "Submissions are verified under the party-approved process.",
-      ta: "அங்கீகரிக்கப்பட்ட அதிகாரிகளால் விண்ணப்பம் சரிபார்க்கப்படும்.",
-    },
-  },
-  {
-    step: "03",
-    title: { en: "Official Approval", ta: "அதிகாரப்பூர்வ ஒப்புதல்" },
-    desc: {
-      en: "Approved members receive confirmation via authorised channels.",
-      ta: "ஒப்புதல் பெற்றவர்கள் அதிகாரப்பூர்வ வழிகளில் தொடர்பு கொள்ளப்படுவார்கள்.",
-    },
-  },
-];
-
 export const Route = createFileRoute("/join-it-wing")({
   head: () => ({
     meta: [
@@ -226,6 +181,7 @@ function JoinItWingPage() {
   const [otherSkill, setOtherSkill] = useState("");
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState("");
+  const [photoError, setPhotoError] = useState("");
   const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
 
   // Track key values for live progress bar & smart copy shortcuts
@@ -236,13 +192,13 @@ function JoinItWingPage() {
   const [partyDistrict, setPartyDistrict] = useState("");
   const [addressDistrict, setAddressDistrict] = useState("");
   const [residentialAddress, setResidentialAddress] = useState("");
-  const [hasSocial, setHasSocial] = useState(false);
+  const [pinCode, setPinCode] = useState("");
+  const [socialValues, setSocialValues] = useState<Record<string, string>>({});
   const [applicantSignature, setApplicantSignature] = useState("");
   const [declared, setDeclared] = useState(false);
 
+  const formRef = useRef<HTMLFormElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
-  const howToRegister = page.sections[0];
-  const areasOfInterest = page.sections[1];
   const form = page.form;
 
   const toggleInterest = (optionValue: string) => {
@@ -254,7 +210,25 @@ function JoinItWingPage() {
   };
 
   const loadPhotoFile = (file: File | undefined) => {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoError(
+        language === "en"
+          ? "Please upload an image file (JPG, PNG, or WebP)."
+          : "தயவுசெய்து புகைப்படக் கோப்பை (JPG, PNG, WebP) மட்டும் பதிவேற்றவும்.",
+      );
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoError(
+        language === "en"
+          ? "Image size must be 5 MB or less."
+          : "புகைப்படத்தின் அளவு 5 MB-க்குள் இருக்க வேண்டும்.",
+      );
+      return;
+    }
+
+    setPhotoError("");
     setPhotoName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
@@ -278,11 +252,31 @@ function JoinItWingPage() {
   const clearPhoto = () => {
     setPhotoPreview(null);
     setPhotoName("");
+    setPhotoError("");
     if (photoInputRef.current) {
       photoInputRef.current.value = "";
     }
   };
 
+  const handleResetForm = () => {
+    formRef.current?.reset();
+    clearPhoto();
+    setSelectedInterests([]);
+    setOtherSkill("");
+    setFullName("");
+    setMobileNumber("");
+    setWhatsappNumber("");
+    setEmailAddress("");
+    setPartyDistrict("");
+    setAddressDistrict("");
+    setResidentialAddress("");
+    setPinCode("");
+    setSocialValues({});
+    setApplicantSignature("");
+    setDeclared(false);
+  };
+
+  const hasSocial = Object.values(socialValues).some((value) => value.trim().length > 0);
   const sectionStatus: Record<string, boolean> = {
     "section-personal": Boolean(fullName.trim() && (mobileNumber.trim() || emailAddress.trim())),
     "section-party": Boolean(partyDistrict.trim()),
@@ -292,9 +286,6 @@ function JoinItWingPage() {
     "section-declaration": Boolean(declared && applicantSignature.trim()),
   };
 
-  const completedCount = Object.values(sectionStatus).filter(Boolean).length;
-  const progressPercent = Math.round((completedCount / sectionLinks.length) * 100);
-
   return (
     <main className="content-page join-page" lang={language}>
       <SubpageHero
@@ -302,121 +293,7 @@ function JoinItWingPage() {
         eyebrow={page.eyebrow}
         title={page.title}
         lead={page.lead}
-        highlights={[
-          { en: "6 Structured Sections", ta: "6 கட்டமைக்கப்பட்ட பிரிவுகள்" },
-          { en: "Photo Upload & Preview", ta: "புகைப்படப் பதிவேற்றம்" },
-          { en: "Print / Save PDF Ready", ta: "அச்சிட / PDF தயார்" },
-        ]}
-        actions={
-          <>
-            <Button asChild size="lg" className="hero-cta-primary">
-              <a href="#registration-form">
-                <span>
-                  {language === "en" ? "Fill Self Profile Form" : "சுய விவரப் படிவத்தை நிரப்ப"}
-                </span>
-                <ArrowDown aria-hidden="true" />
-              </a>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="subpage-hero__btn-outline">
-              <Link to="/activities">
-                <span>{t(contentPages["/activities"].title)}</span>
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </>
-        }
-        aside={
-          <div className="subpage-hero__panel roadmap-panel">
-            <p className="ideology-compass__label">
-              {language === "en" ? "Participation Flow" : "இணையும் வழிமுறை"}
-            </p>
-            <ol className="roadmap-panel__list">
-              {onboardingSteps.map((item) => (
-                <li key={item.step}>
-                  <span className="roadmap-panel__step">{item.step}</span>
-                  <div>
-                    <strong>{t(item.title)}</strong>
-                    <small>{t(item.desc)}</small>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        }
       />
-
-      <section
-        className="subpage-band subpage-band--dotted join-print-hide"
-        aria-labelledby="join-guide-title"
-      >
-        <div className="section-inner join-intro-grid">
-          {howToRegister && (
-            <article className="join-guide-card">
-              <p className="eyebrow content-page__eyebrow">
-                <UserPlus className="leaders-section__eyebrow-icon" aria-hidden="true" />
-                <span>01 · {t(howToRegister.title)}</span>
-              </p>
-              <h2 id="join-guide-title">{t(howToRegister.title)}</h2>
-              {howToRegister.paragraphs?.map((paragraph, idx) => (
-                <p key={idx} className="subpage-prose">
-                  {t(paragraph)}
-                </p>
-              ))}
-              <ul className="join-guide-card__checklist">
-                <li>
-                  <CheckCircle2 aria-hidden="true" />
-                  <span>
-                    {language === "en"
-                      ? "Drag & drop or click to upload a passport-size photo"
-                      : "பாஸ்போர்ட் அளவு புகைப்படத்தை எளிதாகப் பதிவேற்றலாம்"}
-                  </span>
-                </li>
-                <li>
-                  <CheckCircle2 aria-hidden="true" />
-                  <span>
-                    {language === "en"
-                      ? "Print or save the completed form as PDF anytime"
-                      : "நிரப்பப்பட்ட படிவத்தை எப்போதும் அச்சிடலாம் / PDF ஆகச் சேமிக்கலாம்"}
-                  </span>
-                </li>
-              </ul>
-            </article>
-          )}
-
-          {areasOfInterest && (
-            <article className="join-areas-card">
-              <p className="eyebrow content-page__eyebrow">
-                <Sparkles className="leaders-section__eyebrow-icon" aria-hidden="true" />
-                <span>02 · {t(areasOfInterest.title)}</span>
-              </p>
-              <h3>{t(areasOfInterest.title)}</h3>
-              <p className="join-areas-card__lead">
-                {language === "en"
-                  ? "Select your skills below to highlight them directly in Section 5 of the Self Profile Form."
-                  : "கீழே உங்கள் திறன்களைத் தேர்ந்தெடுக்கவும்; அவை படிவத்தின் பிரிவு 5-ல் தானாகத் தேர்ந்தெடுக்கப்படும்."}
-              </p>
-              <div className="join-areas-chips">
-                {skillOptions.map((option) => {
-                  const Icon = option.icon;
-                  const active = selectedInterests.includes(option.value);
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      className={`join-area-pill${active ? " is-selected" : ""}`}
-                      aria-pressed={active}
-                      onClick={() => toggleInterest(option.value)}
-                    >
-                      <Icon aria-hidden="true" />
-                      <span>{option[language]}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </article>
-          )}
-        </div>
-      </section>
 
       <section
         id="registration-form"
@@ -424,73 +301,11 @@ function JoinItWingPage() {
         aria-labelledby="form-title"
       >
         <div className="section-inner">
-          {/* Sticky Interactive Progress & Quick-Jump Bar */}
-          <div
-            className="profile-progress-bar join-print-hide"
-            role="navigation"
-            aria-label="Form sections"
-          >
-            <div className="profile-progress-bar__top">
-              <div className="profile-progress-bar__info">
-                <strong>{language === "en" ? "Self Profile Progress" : "படிவ நிறைவு நிலை"}</strong>
-                <span>
-                  {completedCount}/{sectionLinks.length}{" "}
-                  {language === "en" ? "sections started" : "பிரிவுகள்"} ({progressPercent}%)
-                </span>
-              </div>
-
-              <div className="join-form-toolbar__badges">
-                {selectedInterests.length > 0 && (
-                  <span className="join-selected-badge">
-                    {language === "en"
-                      ? `${selectedInterests.length} selected`
-                      : `${selectedInterests.length} தேர்வு`}
-                  </span>
-                )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="join-print-btn"
-                  onClick={() => window.print()}
-                >
-                  <Printer aria-hidden="true" />
-                  <span>{language === "en" ? "Print / Save PDF" : "அச்சிட / PDF"}</span>
-                </Button>
-              </div>
-            </div>
-
-            <div className="profile-progress-bar__track" aria-hidden="true">
-              <div
-                className="profile-progress-bar__fill"
-                style={{ width: `${Math.max(progressPercent, photoPreview ? 8 : 0)}%` }}
-              />
-            </div>
-
-            <div className="profile-progress-bar__steps">
-              {sectionLinks.map((step) => {
-                const Icon = step.icon;
-                const done = sectionStatus[step.id];
-                return (
-                  <a
-                    key={step.id}
-                    href={`#${step.id}`}
-                    className={`profile-step-chip${done ? " is-done" : ""}`}
-                  >
-                    <span className="profile-step-chip__badge" aria-hidden="true">
-                      {done ? <Check /> : step.num}
-                    </span>
-                    <Icon className="profile-step-chip__icon" aria-hidden="true" />
-                    <span>{step[language]}</span>
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-
           <form
+            ref={formRef}
             className="site-form site-form--enhanced self-profile-form"
             onSubmit={(e) => e.preventDefault()}
+            noValidate
           >
             {/* Official Form Letterhead */}
             <div className="profile-letterhead">
@@ -569,6 +384,11 @@ function JoinItWingPage() {
                   {photoName && (
                     <span className="photo-upload-box__filename join-print-hide">{photoName}</span>
                   )}
+                  {photoError && (
+                    <span className="photo-upload-box__error join-print-hide" role="alert">
+                      {photoError}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -597,6 +417,7 @@ function JoinItWingPage() {
                   ta="பெயர்"
                   en="Full Name"
                   type="text"
+                  autoComplete="name"
                   value={fullName}
                   onChange={setFullName}
                   placeholder={language === "en" ? "Enter your full name" : "உங்கள் முழுப் பெயர்"}
@@ -657,6 +478,7 @@ function JoinItWingPage() {
                   ta="தொடர்பு எண்"
                   en="Mobile Number"
                   type="tel"
+                  autoComplete="tel"
                   placeholder="+91 XXXXX XXXXX"
                   value={mobileNumber}
                   onChange={setMobileNumber}
@@ -692,6 +514,7 @@ function JoinItWingPage() {
                   ta="மின்னஞ்சல்"
                   en="Email Address"
                   type="email"
+                  autoComplete="email"
                   placeholder="name@example.com"
                   value={emailAddress}
                   onChange={setEmailAddress}
@@ -738,6 +561,7 @@ function JoinItWingPage() {
                   en="District"
                   type="text"
                   list="tn-districts-list"
+                  placeholder={language === "en" ? "Select or type district" : "மாவட்டத்தை உள்ளிடவும்"}
                   value={partyDistrict}
                   onChange={setPartyDistrict}
                 />
@@ -807,6 +631,7 @@ function JoinItWingPage() {
                   ta="முழு முகவரி"
                   en="Full Residential Address"
                   type="textarea"
+                  autoComplete="street-address"
                   wide
                   rows={3}
                   value={residentialAddress}
@@ -841,6 +666,9 @@ function JoinItWingPage() {
                     name="addressDistrict"
                     type="text"
                     list="tn-districts-list"
+                    placeholder={
+                      language === "en" ? "Select or type district" : "மாவட்டத்தை உள்ளிடவும்"
+                    }
                     value={addressDistrict}
                     onChange={(e) => setAddressDistrict(e.target.value)}
                   />
@@ -854,6 +682,8 @@ function JoinItWingPage() {
                   inputMode="numeric"
                   maxLength={6}
                   placeholder="600001"
+                  value={pinCode}
+                  onChange={(val) => setPinCode(val.replace(/\D/g, "").slice(0, 6))}
                 />
               </div>
             </fieldset>
@@ -896,9 +726,10 @@ function JoinItWingPage() {
                       name={item.name}
                       type="text"
                       placeholder={item.placeholder}
-                      onChange={(e) => {
-                        if (e.target.value.trim()) setHasSocial(true);
-                      }}
+                      value={socialValues[item.name] ?? ""}
+                      onChange={(e) =>
+                        setSocialValues((prev) => ({ ...prev, [item.name]: e.target.value }))
+                      }
                     />
                   </label>
                 ))}
@@ -1074,51 +905,6 @@ function JoinItWingPage() {
               </div>
             </fieldset>
 
-            {/* FOR OFFICE USE ONLY */}
-            <section className="office-use-box" aria-labelledby="office-use-title">
-              <div className="office-use-box__header">
-                <span className="office-use-box__badge" aria-hidden="true">
-                  <Shield />
-                </span>
-                <div>
-                  <h3 id="office-use-title">அலுவலகப் பயன்பாட்டிற்கு மட்டும் | FOR OFFICE USE ONLY</h3>
-                  <p>
-                    {language === "en"
-                      ? "To be completed solely by authorised LJK IT Wing officials."
-                      : "அங்கீகரிக்கப்பட்ட LJK IT Wing அதிகாரிகளால் மட்டுமே நிரப்பப்பட வேண்டும்."}
-                  </p>
-                </div>
-              </div>
-
-              <div className="office-use-box__grid">
-                <div className="office-field">
-                  <span>Application Number</span>
-                  <div className="office-field__line" aria-hidden="true" />
-                </div>
-                <div className="office-field">
-                  <span>Verified By</span>
-                  <div className="office-field__line" aria-hidden="true" />
-                </div>
-                <div className="office-field">
-                  <span>Approved Position</span>
-                  <div className="office-field__line" aria-hidden="true" />
-                </div>
-                <div className="office-field">
-                  <span>Approval Status</span>
-                  <div className="office-field__line" aria-hidden="true" />
-                </div>
-                <div className="office-field office-field--wide">
-                  <span>Remarks</span>
-                  <div className="office-field__line" aria-hidden="true" />
-                </div>
-                <div className="office-field office-field--wide office-field--sig">
-                  <ClipboardCheck aria-hidden="true" />
-                  <span>அங்கீகரிக்கும் அதிகாரியின் கையொப்பம் / Authorised Signature</span>
-                  <div className="office-field__line" aria-hidden="true" />
-                </div>
-              </div>
-            </section>
-
             {/* Submit & Notice */}
             <div className="form-footer-bar join-print-hide">
               <div className="site-form__submit-row">
@@ -1132,6 +918,10 @@ function JoinItWingPage() {
                 <Button type="button" variant="outline" size="lg" onClick={() => window.print()}>
                   <Printer aria-hidden="true" />
                   <span>{language === "en" ? "Print / Save as PDF" : "அச்சிட / PDF சேமிக்க"}</span>
+                </Button>
+                <Button type="button" variant="ghost" size="lg" onClick={handleResetForm}>
+                  <RotateCcw aria-hidden="true" />
+                  <span>{language === "en" ? "Clear Form" : "படிவத்தை நீக்க"}</span>
                 </Button>
                 <span className="join-submit-hint">
                   {language === "en"
@@ -1159,25 +949,6 @@ function JoinItWingPage() {
           </form>
         </div>
       </section>
-
-      <div className="join-print-hide">
-        <SubpageCta
-          id="join-cta-title"
-          title={{
-            en: "Stay Connected While You Prepare.",
-            ta: "எங்கள் அதிகாரப்பூர்வத் தளங்களுடன் இணைந்திருங்கள்.",
-          }}
-          body={contentPages["/digital-connect"].lead}
-          primaryAction={{
-            to: "/digital-connect",
-            label: contentPages["/digital-connect"].title,
-          }}
-          secondaryAction={{
-            to: "/ideology",
-            label: contentPages["/ideology"].title,
-          }}
-        />
-      </div>
     </main>
   );
 }
@@ -1204,6 +975,7 @@ interface ProfileFieldProps {
   max?: number;
   maxLength?: number;
   list?: string;
+  autoComplete?: string;
   inputMode?: "numeric" | "text" | "tel" | "email";
   value?: string;
   onChange?: (value: string) => void;
@@ -1222,6 +994,7 @@ function ProfileField({
   max,
   maxLength,
   list,
+  autoComplete,
   inputMode,
   value,
   onChange,
@@ -1250,6 +1023,7 @@ function ProfileField({
           max={max}
           maxLength={maxLength}
           list={list}
+          autoComplete={autoComplete}
           inputMode={inputMode}
           {...controlledProps}
         />
