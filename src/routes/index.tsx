@@ -14,6 +14,7 @@ import {
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { AboutSection } from "@/components/about-section";
+import { SocialFeedSection } from "@/components/social-feed-section";
 import { SocialLinks } from "@/components/social-links";
 import { StateLeadershipSection } from "@/components/state-leadership";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/")({
 
 const bannerSlides = [
   {
-    src: "/Ljktamilnaduhomebanner.png",
+    src: "/web image 1.jpg.jpeg",
     mobileSrc: "/Ljktamilnaduhomebanner-mobile.png",
     width: 1671,
     height: 941,
@@ -307,20 +308,14 @@ function HomePage() {
 
       <StateLeadershipSection id="home-state-leadership" showAction />
 
+      <SocialFeedSection />
+
       <section className="connect-section home-cta" aria-labelledby="home-cta-title">
         <div className="section-inner connect-section__inner">
           <div className="connect-section__copy">
             <p className="eyebrow">{t(contentPages["/digital-connect"].eyebrow)}</p>
             <h2 id="home-cta-title">{t(homeCopy.introTitle)}</h2>
             <p className="home-cta__body">{t(homeCopy.ctaBody)}</p>
-            <ul
-              className="home-cta__highlights"
-              aria-label={t(contentPages["/digital-connect"].title)}
-            >
-              <li>{language === "en" ? "Verified Information" : "சரிபார்க்கப்பட்ட தகவல்"}</li>
-              <li>{language === "en" ? "Official Channels" : "அதிகாரப்பூர்வத் தளங்கள்"}</li>
-              <li>{language === "en" ? "English & தமிழ்" : "தமிழ் & ஆங்கிலம்"}</li>
-            </ul>
             <SocialLinks className="home-cta__socials" showHandles />
           </div>
           <div className="home-cta__actions">

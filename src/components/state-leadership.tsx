@@ -186,7 +186,7 @@ export function StateLeadershipSection({
       aria-labelledby={`${id}-title`}
     >
       <img
-        src={encodeURI("/Tamil Nadu Government Secretariat Backdrop.png")}
+        src={encodeURI("/Tamil Nadu Flag Map Banner.png")}
         alt=""
         aria-hidden="true"
         loading="lazy"

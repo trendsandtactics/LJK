@@ -8,8 +8,36 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv, type Plugin } from "vite";
+
+const SERVER_MAIL_ENV_KEYS = [
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_SECURE",
+  "SMTP_USER",
+  "SMTP_PASS",
+  "SMTP_FROM",
+  "CONTACT_TO_EMAIL",
+];
+
+function loadLocalMailEnvPlugin(): Plugin {
+  return {
+    name: "load-local-mail-env",
+    apply: "serve",
+    config(_, { mode }) {
+      const env = loadEnv(mode, process.cwd(), "");
+      for (const key of SERVER_MAIL_ENV_KEYS) {
+        const value = env[key];
+        if (value && !process.env[key]) {
+          process.env[key] = value;
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig({
+  plugins: [loadLocalMailEnvPlugin()],
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

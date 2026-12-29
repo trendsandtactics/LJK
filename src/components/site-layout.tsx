@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from "react";
-import { ArrowUp, Globe, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUp, Globe, Menu, X } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 
 import { SocialLinks } from "@/components/social-links";
@@ -235,6 +235,14 @@ function SiteHeader() {
               {text(item.label)}
             </Link>
           ))}
+          <div className="site-nav__join">
+            <Button asChild size="sm" className="header-join-btn header-join-btn--menu">
+              <Link to="/join-it-wing" onClick={() => setMenuOpen(false)}>
+                <span>{language === "en" ? "Join IT Wing" : "IT Wing-இல் இணையுங்கள்"}</span>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
           <div className="site-nav__language">
             <span className="site-nav__language-label">
               {language === "en" ? "Language" : "மொழி"}
@@ -245,6 +253,12 @@ function SiteHeader() {
 
         <div className="site-header__tools">
           <LanguageToggle />
+          <Button asChild size="sm" className="header-join-btn header-join-btn--desktop">
+            <Link to="/join-it-wing" onClick={() => setMenuOpen(false)}>
+              <span>{language === "en" ? "Join IT Wing" : "IT Wing-இல் இணையுங்கள்"}</span>
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
           <Button
             type="button"
             variant="outline"

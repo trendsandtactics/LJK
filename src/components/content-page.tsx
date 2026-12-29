@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   AlertCircle,
   ArrowRight,
   Building2,
+  Check,
   CheckCircle2,
   ChevronDown,
   Clapperboard,
@@ -28,6 +30,7 @@ import { Link } from "@tanstack/react-router";
 
 import { LeadersShowcase } from "@/components/leaders-showcase";
 import { Button } from "@/components/ui/button";
+import { submitFormViaEmail } from "@/lib/form-submit";
 import {
   contentPages,
   type ContentPageData,
@@ -223,6 +226,68 @@ export function ContentPage({ pageKey }: { pageKey: PageKey }) {
 function ContentForm({ form }: { form: NonNullable<ContentPageData["form"]> }) {
   const { language } = useLanguage();
   const t = (text: LocalizedText) => valueFor(text, language);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const [submitState, setSubmitState] = useState<"idle" | "submitting" | "success" | "error">(
+    "idle",
+  );
+  const [submitMessage, setSubmitMessage] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("submitted") === "true") {
+      setSubmitState("success");
+      setSubmitMessage(
+        language === "en"
+          ? "Thank you! Your submission has been received."
+          : "நன்றி! உங்கள் விவரம் வெற்றிகரமாக அனுப்பப்பட்டது.",
+      );
+      url.searchParams.delete("submitted");
+      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    }
+  }, [language]);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formEl = formRef.current;
+    if (!formEl || submitState === "submitting") return;
+
+    setSubmitState("submitting");
+    setSubmitMessage("");
+
+    try {
+      const result = await submitFormViaEmail(formEl, {
+        subject: `New LJK Form Submission – ${form.title.en}`,
+        extraFields: { formName: form.title.en },
+      });
+
+      if (!result.ok) {
+        setSubmitState("error");
+        setSubmitMessage(
+          result.message ||
+            (language === "en"
+              ? "Unable to send your form right now. Please try again."
+              : "இப்போது படிவத்தை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்."),
+        );
+        return;
+      }
+
+      formEl.reset();
+      setSubmitState("success");
+      setSubmitMessage(
+        language === "en"
+          ? "Thank you! Your submission has been received."
+          : "நன்றி! உங்கள் விவரம் வெற்றிகரமாக அனுப்பப்பட்டது.",
+      );
+    } catch {
+      setSubmitState("error");
+      setSubmitMessage(
+        language === "en"
+          ? "Network error while sending your form. Please try again."
+          : "இணையப் பிழை ஏற்பட்டுள்ளது. மீண்டும் முயற்சிக்கவும்.",
+      );
+    }
+  };
 
   return (
     <section className="content-form-section" aria-labelledby="form-title">
@@ -231,7 +296,8 @@ function ContentForm({ form }: { form: NonNullable<ContentPageData["form"]> }) {
           <span className="content-section__number">FORM</span>
           <h2 id="form-title">{t(form.title)}</h2>
         </header>
-        <form className="site-form" onSubmit={(event) => event.preventDefault()}>
+        <form ref={formRef} className="site-form" method="POST" onSubmit={handleSubmit}>
+          <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
           <div className="site-form__grid">
             {form.fields.map((field) => (
               <FormControl key={field.name} field={field} />
@@ -239,15 +305,37 @@ function ContentForm({ form }: { form: NonNullable<ContentPageData["form"]> }) {
           </div>
           {form.consent && (
             <label className="site-form__consent">
-              <input type="checkbox" />
+              <input type="checkbox" required />
               <span>{t(form.consent)}</span>
             </label>
           )}
           <div className="site-form__submit-row">
-            <Button type="button" disabled size="lg">
-              {t(form.submit)}
+            <Button type="submit" disabled={submitState === "submitting"} size="lg">
+              {submitState === "submitting"
+                ? language === "en"
+                  ? "Submitting..."
+                  : "அனுப்பப்படுகிறது..."
+                : t(form.submit)}
             </Button>
           </div>
+          {submitState === "success" && submitMessage && (
+            <div
+              role="status"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+            >
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              <span>{submitMessage}</span>
+            </div>
+          )}
+          {submitState === "error" && submitMessage && (
+            <div
+              role="alert"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+              <span>{submitMessage}</span>
+            </div>
+          )}
           {form.note && (
             <aside className="content-note site-form__note">
               <div className="content-note__title">

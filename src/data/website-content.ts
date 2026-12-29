@@ -143,8 +143,6 @@ export const socialChannels: SocialChannel[] = [
 
 export const navigation = [
   { to: "/" as const, label: c("Home", "முகப்பு") },
-  { to: "/about-us" as const, label: c("About the IT Wing", "IT Wing பற்றி") },
-  { to: "/ideology" as const, label: c("Our Ideology", "எங்கள் கொள்கை") },
   { to: "/leadership" as const, label: c("Leadership", "தலைமைத்துவம்") },
   { to: "/mission-vision" as const, label: c("Mission & Vision", "நோக்கம் மற்றும் தொலைநோக்கு") },
   { to: "/activities" as const, label: c("Our Activities", "எங்கள் செயல்பாடுகள்") },

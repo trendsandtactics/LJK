@@ -54,18 +54,25 @@ export function SocialLinks({
           key={channel.id}
           href={channel.href}
           target="_blank"
-          rel="noreferrer"
-          className="social-link"
+          rel="noopener noreferrer"
+          className={`social-link social-link--${channel.id}`}
           aria-label={`${channel.name[language]} (${channel.handle})`}
           title={`${channel.name[language]} · ${channel.handle}`}
         >
           <span className="social-link__icon" aria-hidden="true">
             <SocialIcon id={channel.id} />
           </span>
+
           {showHandles && (
             <span className="social-link__meta">
               <strong>{channel.name[language]}</strong>
               <small>{channel.handle}</small>
+            </span>
+          )}
+
+          {showHandles && (
+            <span className="social-link__arrow" aria-hidden="true">
+              ↗
             </span>
           )}
         </a>

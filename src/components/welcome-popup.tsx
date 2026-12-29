@@ -5,8 +5,8 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/site-layout";
 
-const MOBILE_POPUP_IMAGE = encodeURI("/Triumphant Portrait with Tamil Quote.png");
-const DESKTOP_POPUP_IMAGE = encodeURI("/Tamil Visionary Leadership Poster.png");
+const MOBILE_POPUP_IMAGE = encodeURI("/web image 2.jpg.jpeg");
+const DESKTOP_POPUP_IMAGE = encodeURI("/web image 2.jpg.jpeg");
 
 export function WelcomePopup() {
   const { language } = useLanguage();

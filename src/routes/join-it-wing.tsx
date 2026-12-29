@@ -1,4 +1,12 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from "react";
+import { toast } from "sonner";
 import {
   AlertCircle,
   Building2,
@@ -8,7 +16,9 @@ import {
   Copy,
   Cpu,
   FileSignature,
+  FileText,
   Film,
+  IdCard,
   ImagePlus,
   MapPin,
   Megaphone,
@@ -29,9 +39,12 @@ import { SocialIcon } from "@/components/social-links";
 import { SubpageHero } from "@/components/subpage-shell";
 import { Button } from "@/components/ui/button";
 import { contentPages, type LocalizedText, type SocialChannelId } from "@/data/website-content";
+import { CONTACT_TO_EMAIL, submitFormViaEmail } from "@/lib/form-submit";
 
 const page = contentPages["/join-it-wing"];
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+const ACCEPTED_DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 interface SkillOption {
   value: string;
@@ -196,17 +209,57 @@ function JoinItWingPage() {
   const [socialValues, setSocialValues] = useState<Record<string, string>>({});
   const [applicantSignature, setApplicantSignature] = useState("");
   const [declared, setDeclared] = useState(false);
+  const [aadhaarNumber, setAadhaarNumber] = useState("");
+  const [aadhaarFileName, setAadhaarFileName] = useState("");
+  const [aadhaarFileError, setAadhaarFileError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [submitState, setSubmitState] = useState<"idle" | "submitting" | "success" | "error">(
+    "idle",
+  );
+  const [submitMessage, setSubmitMessage] = useState("");
+
+  const clearFieldError = (fieldKey: string) => {
+    setFieldErrors((prev) => {
+      if (!(fieldKey in prev)) return prev;
+      const next = { ...prev };
+      delete next[fieldKey];
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("submitted") === "true") {
+      setSubmitState("success");
+      setSubmitMessage(
+        language === "en"
+          ? "Thank you! Your profile has been submitted successfully."
+          : "நன்றி! உங்கள் சுய விவரம் வெற்றிகரமாகச் சமர்ப்பிக்கப்பட்டது.",
+      );
+      url.searchParams.delete("submitted");
+      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    }
+  }, [language]);
 
   const formRef = useRef<HTMLFormElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const aadhaarInputRef = useRef<HTMLInputElement | null>(null);
   const form = page.form;
 
   const toggleInterest = (optionValue: string) => {
-    setSelectedInterests((prev) =>
-      prev.includes(optionValue)
+    setSelectedInterests((prev) => {
+      const next = prev.includes(optionValue)
         ? prev.filter((item) => item !== optionValue)
-        : [...prev, optionValue],
-    );
+        : [...prev, optionValue];
+      if (next.length > 0) {
+        clearFieldError("interest");
+      }
+      if (!next.includes("Other")) {
+        clearFieldError("otherSkill");
+      }
+      return next;
+    });
   };
 
   const loadPhotoFile = (file: File | undefined) => {
@@ -229,6 +282,7 @@ function JoinItWingPage() {
     }
 
     setPhotoError("");
+    clearFieldError("applicantPhoto");
     setPhotoName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
@@ -258,9 +312,68 @@ function JoinItWingPage() {
     }
   };
 
+  const validateDocumentFile = (
+    file: File | undefined,
+    setName: (name: string) => void,
+    setError: (err: string) => void,
+    inputEl: HTMLInputElement | null,
+  ) => {
+    if (!file) {
+      setName("");
+      setError("");
+      return;
+    }
+
+    const lowerName = file.name.toLowerCase();
+    const isPdf = file.type === "application/pdf" || lowerName.endsWith(".pdf");
+    const isImage =
+      file.type.startsWith("image/") ||
+      ACCEPTED_DOCUMENT_TYPES.includes(file.type) ||
+      /\.(jpe?g|png|webp)$/i.test(lowerName);
+
+    if (!isPdf && !isImage) {
+      setName("");
+      setError(
+        language === "en"
+          ? "Please upload a PDF or image file (JPG, PNG, WebP)."
+          : "தயவுசெய்து PDF அல்லது புகைப்படக் கோப்பை (JPG, PNG, WebP) மட்டும் பதிவேற்றவும்.",
+      );
+      if (inputEl) inputEl.value = "";
+      return;
+    }
+
+    if (file.size > MAX_DOCUMENT_BYTES) {
+      setName("");
+      setError(
+        language === "en"
+          ? "File size must be 5 MB or less."
+          : "கோப்பின் அளவு 5 MB-க்குள் இருக்க வேண்டும்.",
+      );
+      if (inputEl) inputEl.value = "";
+      return;
+    }
+
+    setError("");
+    clearFieldError("aadhaarDocument");
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    const sizeLabel = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+    setName(`${file.name} (${sizeLabel})`);
+  };
+
+  const clearDocumentInput = (
+    inputRef: { current: HTMLInputElement | null },
+    setName: (name: string) => void,
+    setError: (err: string) => void,
+  ) => {
+    if (inputRef.current) inputRef.current.value = "";
+    setName("");
+    setError("");
+  };
+
   const handleResetForm = () => {
     formRef.current?.reset();
     clearPhoto();
+    clearDocumentInput(aadhaarInputRef, setAadhaarFileName, setAadhaarFileError);
     setSelectedInterests([]);
     setOtherSkill("");
     setFullName("");
@@ -272,8 +385,334 @@ function JoinItWingPage() {
     setResidentialAddress("");
     setPinCode("");
     setSocialValues({});
+    setAadhaarNumber("");
     setApplicantSignature("");
     setDeclared(false);
+    setFieldErrors({});
+    setSubmitState("idle");
+    setSubmitMessage("");
+  };
+
+  const validateAllFields = (
+    formEl: HTMLFormElement,
+  ): { errors: Record<string, string>; labels: string[]; firstId: string | null } => {
+    const formData = new FormData(formEl);
+    const getText = (name: string) => {
+      const value = formData.get(name);
+      return typeof value === "string" ? value.trim() : "";
+    };
+
+    const errors: Record<string, string> = {};
+    const labels: string[] = [];
+    let firstId: string | null = null;
+    const isEn = language === "en";
+
+    const addError = (key: string, enLabel: string, taLabel: string, customMsg?: string) => {
+      if (!firstId) firstId = key;
+      const label = isEn ? enLabel : taLabel;
+      labels.push(label);
+      errors[key] = customMsg ?? (isEn ? `${enLabel} is required.` : `${taLabel} கட்டாயம் உள்ளிடவும்.`);
+    };
+
+    // Applicant Photograph (mandatory image)
+    const photoFile = photoInputRef.current?.files?.[0];
+    if (photoError) {
+      addError("applicantPhoto", "Applicant Photograph", "விண்ணப்பதாரர் புகைப்படம்", photoError);
+    } else if (!photoFile && !photoPreview) {
+      addError(
+        "applicantPhoto",
+        "Applicant Photograph",
+        "விண்ணப்பதாரர் புகைப்படம்",
+        isEn
+          ? "Please upload the Applicant Photograph (JPG, PNG, or WebP)."
+          : "தயவுசெய்து விண்ணப்பதாரர் புகைப்படத்தைப் பதிவேற்றவும்.",
+      );
+    }
+
+    // 1. Personal Details
+    if (!getText("fullName")) addError("fullName", "Full Name", "பெயர்");
+    if (!getText("fatherOrHusbandName"))
+      addError("fatherOrHusbandName", "Father's / Husband's Name", "தந்தை / கணவர் பெயர்");
+    if (!getText("gender")) addError("gender", "Gender", "பாலினம்");
+
+    const ageValue = getText("age");
+    if (!ageValue) {
+      addError("age", "Age", "வயது");
+    } else {
+      const ageNum = Number(ageValue);
+      if (!Number.isFinite(ageNum) || ageNum < 18 || ageNum > 100) {
+        addError(
+          "age",
+          "Age",
+          "வயது",
+          isEn ? "Age must be between 18 and 100." : "வயது 18 முதல் 100-க்குள் இருக்க வேண்டும்.",
+        );
+      }
+    }
+
+    if (!getText("dateOfBirth")) addError("dateOfBirth", "Date of Birth", "பிறந்த தேதி");
+    if (!getText("education")) addError("education", "Educational Qualification", "கல்வித்தகுதி");
+    if (!getText("profession")) addError("profession", "Occupation / Profession", "தொழில்");
+
+    const mobileVal = getText("mobileNumber");
+    const mobileDigits = mobileVal.replace(/\D/g, "");
+    if (!mobileVal) {
+      addError("mobileNumber", "Mobile Number", "தொடர்பு எண்");
+    } else if (mobileDigits.length < 10) {
+      addError(
+        "mobileNumber",
+        "Mobile Number",
+        "தொடர்பு எண்",
+        isEn
+          ? "Enter a valid Mobile Number (at least 10 digits)."
+          : "சரியான தொடர்பு எண்ணை உள்ளிடவும் (குறைந்தது 10 இலக்கங்கள்).",
+      );
+    }
+
+    const whatsappVal = getText("whatsappNumber");
+    const whatsappDigits = whatsappVal.replace(/\D/g, "");
+    if (!whatsappVal) {
+      addError("whatsappNumber", "WhatsApp Number", "வாட்ஸ்அப் எண்");
+    } else if (whatsappDigits.length < 10) {
+      addError(
+        "whatsappNumber",
+        "WhatsApp Number",
+        "வாட்ஸ்அப் எண்",
+        isEn
+          ? "Enter a valid WhatsApp Number (at least 10 digits)."
+          : "சரியான வாட்ஸ்அப் எண்ணை உள்ளிடவும் (குறைந்தது 10 இலக்கங்கள்).",
+      );
+    }
+
+    const emailVal = getText("emailAddress");
+    if (!emailVal) {
+      addError("emailAddress", "Email Address", "மின்னஞ்சல்");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      addError(
+        "emailAddress",
+        "Email Address",
+        "மின்னஞ்சல்",
+        isEn ? "Enter a valid Email Address." : "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+      );
+    }
+
+    // 2. Party & Organisational Details
+    if (!getText("positionApplying"))
+      addError("positionApplying", "Position Applying For", "கட்சியில் விரும்பும் பொறுப்பு");
+    if (!getText("currentPosition"))
+      addError("currentPosition", "Current Party Position", "தற்போதைய கட்சிப் பொறுப்பு");
+    if (!getText("district")) addError("district", "Party District", "மாவட்டம்");
+    if (!getText("unionTownArea"))
+      addError("unionTownArea", "Union / Town / Area", "ஒன்றியம் / நகரம் / பகுதி");
+    if (!getText("constituency"))
+      addError("constituency", "Assembly Constituency", "சட்டமன்றத் தொகுதி");
+    if (!getText("zoneWard")) addError("zoneWard", "Zone / Ward", "வட்டம் / வார்டு");
+    if (!getText("politicalExperience"))
+      addError("politicalExperience", "Previous Political Experience", "கட்சியில் முன் அனுபவம்");
+    if (!getText("itWingExperience"))
+      addError("itWingExperience", "IT Wing Experience", "IT Wing அனுபவம்");
+
+    // 3. Address Details
+    if (!getText("residentialAddress"))
+      addError("residentialAddress", "Full Residential Address", "முழு முகவரி");
+    if (!getText("addressArea")) addError("addressArea", "Area", "பகுதி");
+    if (!getText("addressCity")) addError("addressCity", "City", "நகரம்");
+    if (!getText("addressDistrict")) addError("addressDistrict", "Address District", "மாவட்டம்");
+
+    const pinVal = getText("pinCode");
+    const pinDigits = pinVal.replace(/\D/g, "");
+    if (!pinVal) {
+      addError("pinCode", "PIN Code", "அஞ்சல் குறியீடு");
+    } else if (pinDigits.length !== 6) {
+      addError(
+        "pinCode",
+        "PIN Code",
+        "அஞ்சல் குறியீடு",
+        isEn ? "PIN Code must be 6 digits." : "அஞ்சல் குறியீடு 6 இலக்கங்களாக இருக்க வேண்டும்.",
+      );
+    }
+
+    // 4. Social Media Details
+    for (const item of socialFields) {
+      if (!getText(item.name)) {
+        addError(item.name, item.en, item.ta);
+      }
+    }
+
+    // 5. Skills & Contribution
+    if (selectedInterests.length === 0) {
+      addError(
+        "interest",
+        "Your Skills",
+        "உங்களுடைய திறன்கள்",
+        isEn ? "Please select at least one skill." : "குறைந்தது ஒரு திறனையாவது தேர்ந்தெடுக்கவும்.",
+      );
+    }
+    if (selectedInterests.includes("Other") && !getText("otherSkill")) {
+      addError("otherSkill", "Other Skill", "மற்றவை (குறிப்பிடவும்)");
+    }
+    if (!getText("contribution"))
+      addError("contribution", "Contribution", "IT Wing-ல் வழங்க விரும்பும் பங்களிப்பு");
+
+    // 6. Identity Documents (Aadhaar number & mandatory upload)
+    const aadhaarVal = getText("aadhaarNumber");
+    const aadhaarDigits = aadhaarVal.replace(/\D/g, "");
+    if (!aadhaarVal) {
+      addError("aadhaarNumber", "Aadhaar Number", "ஆதார் எண்");
+    } else if (aadhaarDigits.length !== 12) {
+      addError(
+        "aadhaarNumber",
+        "Aadhaar Number",
+        "ஆதார் எண்",
+        isEn ? "Aadhaar Number must be 12 digits." : "ஆதார் எண் 12 இலக்கங்களாக இருக்க வேண்டும்.",
+      );
+    }
+
+    const aadhaarFile = aadhaarInputRef.current?.files?.[0];
+    if (aadhaarFileError) {
+      addError("aadhaarDocument", "Aadhaar Card Upload", "ஆதார் அட்டை நகல்", aadhaarFileError);
+    } else if (!aadhaarFile && !aadhaarFileName) {
+      addError(
+        "aadhaarDocument",
+        "Aadhaar Card Upload",
+        "ஆதார் அட்டை நகல்",
+        isEn
+          ? "Please upload your Aadhaar Card copy (Image or PDF)."
+          : "தயவுசெய்து ஆதார் அட்டை நகலைப் (படம் / PDF) பதிவேற்றவும்.",
+      );
+    }
+
+    // 7. Declaration
+    if (!declared) {
+      addError(
+        "declaration",
+        "Declaration Checkbox",
+        "உறுதிமொழி ஒப்புதல்",
+        isEn
+          ? "Please tick the declaration checkbox to submit."
+          : "சமர்ப்பிக்க உறுதிமொழிப் பெட்டியைத் தேர்ந்தெடுக்கவும்.",
+      );
+    }
+    if (!getText("declarationDate")) addError("declarationDate", "Date", "தேதி");
+    if (!getText("declarationPlace")) addError("declarationPlace", "Place", "இடம்");
+    if (!getText("applicantSignature"))
+      addError("applicantSignature", "Applicant Signature", "விண்ணப்பதாரர் கையொப்பம்");
+
+    return { errors, labels, firstId };
+  };
+
+  const scrollToErrorField = (fieldKey: string | null) => {
+    if (!fieldKey || typeof document === "undefined") return;
+    const targetId =
+      fieldKey === "applicantPhoto"
+        ? "applicantPhotoBox"
+        : fieldKey === "aadhaarDocument"
+          ? "aadhaarDocumentBox"
+          : fieldKey === "interest"
+            ? "section-skills"
+            : fieldKey === "declaration"
+              ? "declarationCheck"
+              : fieldKey;
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    if (typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (
+      el instanceof HTMLInputElement ||
+      el instanceof HTMLSelectElement ||
+      el instanceof HTMLTextAreaElement
+    ) {
+      el.focus({ preventScroll: true });
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formEl = formRef.current;
+    if (!formEl || submitState === "submitting") return;
+
+    const { errors, labels, firstId } = validateAllFields(formEl);
+    setFieldErrors(errors);
+
+    if (labels.length > 0) {
+      if (errors["applicantPhoto"]) {
+        setPhotoError(errors["applicantPhoto"]);
+      }
+      if (errors["aadhaarDocument"]) {
+        setAadhaarFileError(errors["aadhaarDocument"]);
+      }
+
+      const previewList = labels.slice(0, 4).join(", ");
+      const remaining = labels.length - 4;
+      const summary =
+        language === "en"
+          ? `Please complete all mandatory fields (${labels.length} missing/invalid): ${previewList}${remaining > 0 ? ` and ${remaining} more` : ""}.`
+          : `அனைத்து கட்டாயப் புலங்களையும் நிரப்பவும் (${labels.length} குறைபாடுகள்): ${previewList}${remaining > 0 ? ` மற்றும் ${remaining} மேலும்` : ""}.`;
+
+      setSubmitState("error");
+      setSubmitMessage(summary);
+      toast.error(
+        language === "en"
+          ? `${labels.length} mandatory field${labels.length > 1 ? "s" : ""} missing or invalid`
+          : `${labels.length} கட்டாயப் புலங்கள் நிரப்பப்படவில்லை`,
+        {
+          description: `${previewList}${remaining > 0 ? (language === "en" ? ` and ${remaining} more` : ` மற்றும் ${remaining} மேலும்`) : ""}`,
+        },
+      );
+      scrollToErrorField(firstId);
+      return;
+    }
+
+    setSubmitState("submitting");
+    setSubmitMessage("");
+
+    try {
+      const result = await submitFormViaEmail(formEl, {
+        subject: `New LJK IT Wing Self Profile – ${fullName.trim()}`,
+        replyTo: emailAddress.trim(),
+        extraFields: {
+          formName: "LJK IT Wing Self Profile Form",
+          declarationAccepted: declared ? "Yes" : "No",
+          skills: selectedInterests.join(", "),
+        },
+      });
+
+      if (!result.ok) {
+        const errorText =
+          result.message ||
+          (language === "en"
+            ? "Unable to send your form right now. Please try again or use Print / Save as PDF."
+            : "இப்போது படிவத்தை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது PDF ஆகச் சேமிக்கவும்.");
+        setSubmitState("error");
+        setSubmitMessage(errorText);
+        toast.error(language === "en" ? "Submission failed" : "சமர்ப்பிப்பு தோல்வியடைந்தது", {
+          description: errorText,
+        });
+        return;
+      }
+
+      handleResetForm();
+      const successText =
+        language === "en"
+          ? "Thank you! Your profile has been submitted successfully."
+          : "நன்றி! உங்கள் சுய விவரம் வெற்றிகரமாகச் சமர்ப்பிக்கப்பட்டது.";
+      setSubmitState("success");
+      setSubmitMessage(successText);
+      toast.success(language === "en" ? "Form submitted!" : "படிவம் சமர்ப்பிக்கப்பட்டது!", {
+        description: successText,
+      });
+    } catch {
+      const networkError =
+        language === "en"
+          ? "Network error while sending your form. Please check your connection and try again."
+          : "இணையப் பிழை ஏற்பட்டுள்ளது. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.";
+      setSubmitState("error");
+      setSubmitMessage(networkError);
+      toast.error(language === "en" ? "Network error" : "இணையப் பிழை", {
+        description: networkError,
+      });
+    }
   };
 
   const hasSocial = Object.values(socialValues).some((value) => value.trim().length > 0);
@@ -283,6 +722,7 @@ function JoinItWingPage() {
     "section-address": Boolean(residentialAddress.trim() && addressDistrict.trim()),
     "section-social": hasSocial,
     "section-skills": selectedInterests.length > 0,
+    "section-identity": Boolean(aadhaarNumber.trim() || aadhaarFileName),
     "section-declaration": Boolean(declared && applicantSignature.trim()),
   };
 
@@ -304,9 +744,34 @@ function JoinItWingPage() {
           <form
             ref={formRef}
             className="site-form site-form--enhanced self-profile-form"
-            onSubmit={(e) => e.preventDefault()}
+            method="POST"
+            encType="multipart/form-data"
+            onSubmit={handleSubmit}
+            onInput={(e) => {
+              const target = e.target;
+              if (
+                (target instanceof HTMLInputElement ||
+                  target instanceof HTMLSelectElement ||
+                  target instanceof HTMLTextAreaElement) &&
+                target.name
+              ) {
+                clearFieldError(target.name);
+              }
+            }}
+            onChange={(e) => {
+              const target = e.target;
+              if (
+                (target instanceof HTMLInputElement ||
+                  target instanceof HTMLSelectElement ||
+                  target instanceof HTMLTextAreaElement) &&
+                target.name
+              ) {
+                clearFieldError(target.name);
+              }
+            }}
             noValidate
           >
+            <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
             {/* Official Form Letterhead */}
             <div className="profile-letterhead">
               <div className="profile-letterhead__tricolor" aria-hidden="true" />
@@ -330,7 +795,8 @@ function JoinItWingPage() {
 
                 {/* Applicant Photograph Box (click or drag & drop) */}
                 <div
-                  className={`photo-upload-box${isDraggingPhoto ? " is-dragging" : ""}`}
+                  id="applicantPhotoBox"
+                  className={`photo-upload-box${isDraggingPhoto ? " is-dragging" : ""}${fieldErrors["applicantPhoto"] ? " has-error" : ""}`}
                   onDragOver={(e) => {
                     e.preventDefault();
                     setIsDraggingPhoto(true);
@@ -344,6 +810,9 @@ function JoinItWingPage() {
                     name="applicantPhoto"
                     type="file"
                     accept="image/*"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(fieldErrors["applicantPhoto"])}
                     className="sr-only"
                     onChange={handlePhotoChange}
                   />
@@ -374,7 +843,12 @@ function JoinItWingPage() {
                       <span className="photo-upload-box__icon-ring" aria-hidden="true">
                         <ImagePlus />
                       </span>
-                      <strong>விண்ணப்பதாரர் புகைப்படம்</strong>
+                      <strong>
+                        விண்ணப்பதாரர் புகைப்படம்
+                        <span className="required-star" aria-hidden="true">
+                          *
+                        </span>
+                      </strong>
                       <span>Applicant Photograph</span>
                       <small className="join-print-hide">
                         {language === "en" ? "Click or drop photo" : "பதிவேற்ற கிளிக் செய்க"}
@@ -420,6 +894,7 @@ function JoinItWingPage() {
                   autoComplete="name"
                   value={fullName}
                   onChange={setFullName}
+                  error={fieldErrors["fullName"]}
                   placeholder={language === "en" ? "Enter your full name" : "உங்கள் முழுப் பெயர்"}
                 />
                 <ProfileField
@@ -428,10 +903,21 @@ function JoinItWingPage() {
                   ta="தந்தை / கணவர் பெயர்"
                   en="Father's / Husband's Name"
                   type="text"
+                  error={fieldErrors["fatherOrHusbandName"]}
                 />
-                <label className="site-form__field" htmlFor="gender">
+                <label
+                  className={`site-form__field${fieldErrors["gender"] ? " has-error" : ""}`}
+                  htmlFor="gender"
+                >
                   <BilingualLabel ta="பாலினம்" en="Gender" />
-                  <select id="gender" name="gender" defaultValue="">
+                  <select
+                    id="gender"
+                    name="gender"
+                    defaultValue=""
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(fieldErrors["gender"])}
+                  >
                     <option value="">
                       {language === "en" ? "Select Gender" : "பாலினத்தைத் தேர்ந்தெடுக்கவும்"}
                     </option>
@@ -441,6 +927,11 @@ function JoinItWingPage() {
                       </option>
                     ))}
                   </select>
+                  {fieldErrors["gender"] && (
+                    <span className="field-error-text" role="alert">
+                      {fieldErrors["gender"]}
+                    </span>
+                  )}
                 </label>
                 <ProfileField
                   id="age"
@@ -450,6 +941,7 @@ function JoinItWingPage() {
                   type="number"
                   min={18}
                   max={100}
+                  error={fieldErrors["age"]}
                 />
                 <ProfileField
                   id="dateOfBirth"
@@ -457,6 +949,7 @@ function JoinItWingPage() {
                   ta="பிறந்த தேதி"
                   en="Date of Birth"
                   type="date"
+                  error={fieldErrors["dateOfBirth"]}
                 />
                 <ProfileField
                   id="education"
@@ -464,6 +957,7 @@ function JoinItWingPage() {
                   ta="கல்வித்தகுதி"
                   en="Educational Qualification"
                   type="text"
+                  error={fieldErrors["education"]}
                 />
                 <ProfileField
                   id="profession"
@@ -471,6 +965,7 @@ function JoinItWingPage() {
                   ta="தொழில்"
                   en="Occupation / Profession"
                   type="text"
+                  error={fieldErrors["profession"]}
                 />
                 <ProfileField
                   id="mobileNumber"
@@ -482,8 +977,11 @@ function JoinItWingPage() {
                   placeholder="+91 XXXXX XXXXX"
                   value={mobileNumber}
                   onChange={setMobileNumber}
+                  error={fieldErrors["mobileNumber"]}
                 />
-                <div className="site-form__field">
+                <div
+                  className={`site-form__field${fieldErrors["whatsappNumber"] ? " has-error" : ""}`}
+                >
                   <div className="field-label-row">
                     <label htmlFor="whatsappNumber">
                       <BilingualLabel ta="வாட்ஸ்அப் எண்" en="WhatsApp Number" />
@@ -492,7 +990,10 @@ function JoinItWingPage() {
                       <button
                         type="button"
                         className="field-copy-chip join-print-hide"
-                        onClick={() => setWhatsappNumber(mobileNumber)}
+                        onClick={() => {
+                          setWhatsappNumber(mobileNumber);
+                          clearFieldError("whatsappNumber");
+                        }}
                       >
                         <Copy aria-hidden="true" />
                         <span>{language === "en" ? "Same as Mobile" : "அதே எண்"}</span>
@@ -504,9 +1005,20 @@ function JoinItWingPage() {
                     name="whatsappNumber"
                     type="tel"
                     placeholder="+91 XXXXX XXXXX"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(fieldErrors["whatsappNumber"])}
                     value={whatsappNumber}
-                    onChange={(e) => setWhatsappNumber(e.target.value)}
+                    onChange={(e) => {
+                      setWhatsappNumber(e.target.value);
+                      clearFieldError("whatsappNumber");
+                    }}
                   />
+                  {fieldErrors["whatsappNumber"] && (
+                    <span className="field-error-text" role="alert">
+                      {fieldErrors["whatsappNumber"]}
+                    </span>
+                  )}
                 </div>
                 <ProfileField
                   id="emailAddress"
@@ -518,6 +1030,7 @@ function JoinItWingPage() {
                   placeholder="name@example.com"
                   value={emailAddress}
                   onChange={setEmailAddress}
+                  error={fieldErrors["emailAddress"]}
                 />
               </div>
             </fieldset>
@@ -546,6 +1059,7 @@ function JoinItWingPage() {
                   ta="கட்சியில் விரும்பும் பொறுப்பு"
                   en="Position Applying For"
                   type="text"
+                  error={fieldErrors["positionApplying"]}
                 />
                 <ProfileField
                   id="currentPosition"
@@ -553,6 +1067,7 @@ function JoinItWingPage() {
                   ta="தற்போதைய கட்சிப் பொறுப்பு"
                   en="Current Party Position"
                   type="text"
+                  error={fieldErrors["currentPosition"]}
                 />
                 <ProfileField
                   id="district"
@@ -564,6 +1079,7 @@ function JoinItWingPage() {
                   placeholder={language === "en" ? "Select or type district" : "மாவட்டத்தை உள்ளிடவும்"}
                   value={partyDistrict}
                   onChange={setPartyDistrict}
+                  error={fieldErrors["district"]}
                 />
                 <ProfileField
                   id="unionTownArea"
@@ -571,6 +1087,7 @@ function JoinItWingPage() {
                   ta="ஒன்றியம் / நகரம் / பகுதி"
                   en="Union / Town / Area"
                   type="text"
+                  error={fieldErrors["unionTownArea"]}
                 />
                 <ProfileField
                   id="constituency"
@@ -578,6 +1095,7 @@ function JoinItWingPage() {
                   ta="சட்டமன்றத் தொகுதி"
                   en="Assembly Constituency"
                   type="text"
+                  error={fieldErrors["constituency"]}
                 />
                 <ProfileField
                   id="zoneWard"
@@ -585,6 +1103,7 @@ function JoinItWingPage() {
                   ta="வட்டம் / வார்டு"
                   en="Zone / Ward"
                   type="text"
+                  error={fieldErrors["zoneWard"]}
                 />
                 <ProfileField
                   id="politicalExperience"
@@ -594,6 +1113,7 @@ function JoinItWingPage() {
                   type="textarea"
                   wide
                   rows={3}
+                  error={fieldErrors["politicalExperience"]}
                 />
                 <ProfileField
                   id="itWingExperience"
@@ -603,6 +1123,7 @@ function JoinItWingPage() {
                   type="textarea"
                   wide
                   rows={3}
+                  error={fieldErrors["itWingExperience"]}
                 />
               </div>
             </fieldset>
@@ -636,6 +1157,7 @@ function JoinItWingPage() {
                   rows={3}
                   value={residentialAddress}
                   onChange={setResidentialAddress}
+                  error={fieldErrors["residentialAddress"]}
                 />
                 <ProfileField
                   id="addressArea"
@@ -643,9 +1165,19 @@ function JoinItWingPage() {
                   ta="பகுதி"
                   en="Area"
                   type="text"
+                  error={fieldErrors["addressArea"]}
                 />
-                <ProfileField id="addressCity" name="addressCity" ta="நகரம்" en="City" type="text" />
-                <div className="site-form__field">
+                <ProfileField
+                  id="addressCity"
+                  name="addressCity"
+                  ta="நகரம்"
+                  en="City"
+                  type="text"
+                  error={fieldErrors["addressCity"]}
+                />
+                <div
+                  className={`site-form__field${fieldErrors["addressDistrict"] ? " has-error" : ""}`}
+                >
                   <div className="field-label-row">
                     <label htmlFor="addressDistrict">
                       <BilingualLabel ta="மாவட்டம்" en="District" />
@@ -654,7 +1186,10 @@ function JoinItWingPage() {
                       <button
                         type="button"
                         className="field-copy-chip join-print-hide"
-                        onClick={() => setAddressDistrict(partyDistrict)}
+                        onClick={() => {
+                          setAddressDistrict(partyDistrict);
+                          clearFieldError("addressDistrict");
+                        }}
                       >
                         <Copy aria-hidden="true" />
                         <span>{language === "en" ? "Same as Party" : "அதே மாவட்டம்"}</span>
@@ -666,12 +1201,23 @@ function JoinItWingPage() {
                     name="addressDistrict"
                     type="text"
                     list="tn-districts-list"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(fieldErrors["addressDistrict"])}
                     placeholder={
                       language === "en" ? "Select or type district" : "மாவட்டத்தை உள்ளிடவும்"
                     }
                     value={addressDistrict}
-                    onChange={(e) => setAddressDistrict(e.target.value)}
+                    onChange={(e) => {
+                      setAddressDistrict(e.target.value);
+                      clearFieldError("addressDistrict");
+                    }}
                   />
+                  {fieldErrors["addressDistrict"] && (
+                    <span className="field-error-text" role="alert">
+                      {fieldErrors["addressDistrict"]}
+                    </span>
+                  )}
                 </div>
                 <ProfileField
                   id="pinCode"
@@ -684,6 +1230,7 @@ function JoinItWingPage() {
                   placeholder="600001"
                   value={pinCode}
                   onChange={(val) => setPinCode(val.replace(/\D/g, "").slice(0, 6))}
+                  error={fieldErrors["pinCode"]}
                 />
               </div>
             </fieldset>
@@ -708,7 +1255,7 @@ function JoinItWingPage() {
               <div className="social-fields-grid">
                 {socialFields.map((item) => (
                   <label
-                    className={`site-form__field social-field-row${item.name === "socialOther" ? " site-form__field--wide" : ""}`}
+                    className={`site-form__field social-field-row${item.name === "socialOther" ? " site-form__field--wide" : ""}${fieldErrors[item.name] ? " has-error" : ""}`}
                     htmlFor={item.name}
                     key={item.name}
                   >
@@ -725,12 +1272,21 @@ function JoinItWingPage() {
                       id={item.name}
                       name={item.name}
                       type="text"
+                      required
+                      aria-required="true"
+                      aria-invalid={Boolean(fieldErrors[item.name])}
                       placeholder={item.placeholder}
                       value={socialValues[item.name] ?? ""}
-                      onChange={(e) =>
-                        setSocialValues((prev) => ({ ...prev, [item.name]: e.target.value }))
-                      }
+                      onChange={(e) => {
+                        setSocialValues((prev) => ({ ...prev, [item.name]: e.target.value }));
+                        clearFieldError(item.name);
+                      }}
                     />
+                    {fieldErrors[item.name] && (
+                      <span className="field-error-text" role="alert">
+                        {fieldErrors[item.name]}
+                      </span>
+                    )}
                   </label>
                 ))}
               </div>
@@ -753,9 +1309,14 @@ function JoinItWingPage() {
                 )}
               </legend>
 
-              <div className="skills-block">
+              <div className={`skills-block${fieldErrors["interest"] ? " has-error" : ""}`}>
                 <p className="skills-block__heading">
-                  <span>உங்களுடைய திறன்கள் / Your Skills</span>
+                  <span>
+                    உங்களுடைய திறன்கள் / Your Skills
+                    <span className="required-star" aria-hidden="true">
+                      *
+                    </span>
+                  </span>
                   {selectedInterests.length > 0 && (
                     <span className="skills-block__count">
                       {selectedInterests.length} {language === "en" ? "selected" : "தேர்வு"}
@@ -789,21 +1350,41 @@ function JoinItWingPage() {
                   })}
                 </div>
 
+                {fieldErrors["interest"] && (
+                  <span className="field-error-text" role="alert">
+                    {fieldErrors["interest"]}
+                  </span>
+                )}
+
                 {selectedInterests.includes("Other") && (
-                  <label className="site-form__field site-form__field--wide" htmlFor="otherSkill">
+                  <label
+                    className={`site-form__field site-form__field--wide${fieldErrors["otherSkill"] ? " has-error" : ""}`}
+                    htmlFor="otherSkill"
+                  >
                     <BilingualLabel ta="மற்றவை (குறிப்பிடவும்)" en="Other (Please specify)" />
                     <input
                       id="otherSkill"
                       name="otherSkill"
                       type="text"
+                      required
+                      aria-required="true"
+                      aria-invalid={Boolean(fieldErrors["otherSkill"])}
                       value={otherSkill}
-                      onChange={(e) => setOtherSkill(e.target.value)}
+                      onChange={(e) => {
+                        setOtherSkill(e.target.value);
+                        clearFieldError("otherSkill");
+                      }}
                       placeholder={
                         language === "en"
                           ? "Specify your additional skill"
                           : "உங்கள் பிற திறன்களைக் குறிப்பிடவும்"
                       }
                     />
+                    {fieldErrors["otherSkill"] && (
+                      <span className="field-error-text" role="alert">
+                        {fieldErrors["otherSkill"]}
+                      </span>
+                    )}
                   </label>
                 )}
 
@@ -815,18 +1396,86 @@ function JoinItWingPage() {
                   type="textarea"
                   wide
                   rows={4}
+                  error={fieldErrors["contribution"]}
                 />
               </div>
             </fieldset>
 
-            {/* 6. DECLARATION */}
+            {/* 6. IDENTITY DOCUMENTS */}
+            <fieldset id="section-identity" className="form-stage form-stage--card">
+              <legend className="form-stage__head">
+                <span className="form-stage__num">
+                  {sectionStatus["section-identity"] ? <Check aria-hidden="true" /> : "06"}
+                </span>
+                <span className="form-stage__titles">
+                  <IdCard className="form-stage__icon" aria-hidden="true" />
+                  <strong>அடையாள ஆவணங்கள் | IDENTITY DOCUMENTS</strong>
+                </span>
+                {sectionStatus["section-identity"] && (
+                  <span className="form-stage__done-pill join-print-hide">
+                    {language === "en" ? "Done" : "முடிந்தது"}
+                  </span>
+                )}
+              </legend>
+
+              <div className="site-form__grid">
+                <ProfileField
+                  id="aadhaarNumber"
+                  name="aadhaarNumber"
+                  ta="ஆதார் எண்"
+                  en="Aadhaar Number"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={14}
+                  placeholder="XXXX XXXX XXXX"
+                  value={aadhaarNumber}
+                  error={fieldErrors["aadhaarNumber"]}
+                  onChange={(val) => {
+                    const digits = val.replace(/\D/g, "").slice(0, 12);
+                    const formatted = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+                    setAadhaarNumber(formatted);
+                    clearFieldError("aadhaarNumber");
+                  }}
+                />
+                <DocumentUploadField
+                  id="aadhaarDocument"
+                  name="aadhaarDocument"
+                  boxId="aadhaarDocumentBox"
+                  ta="ஆதார் அட்டை நகல் (படம் / PDF)"
+                  en="Aadhaar Card Upload (Image / PDF)"
+                  inputRef={aadhaarInputRef}
+                  fileName={aadhaarFileName}
+                  error={aadhaarFileError || fieldErrors["aadhaarDocument"] || ""}
+                  language={language}
+                  onChange={(file) =>
+                    validateDocumentFile(
+                      file,
+                      setAadhaarFileName,
+                      setAadhaarFileError,
+                      aadhaarInputRef.current,
+                    )
+                  }
+                  onClear={() =>
+                    clearDocumentInput(aadhaarInputRef, setAadhaarFileName, setAadhaarFileError)
+                  }
+                />
+              </div>
+
+              <p className="mt-3 text-xs text-muted-foreground">
+                {language === "en"
+                  ? "Accepted formats: JPG, PNG, WebP, or PDF (max 5 MB per file). Uploaded documents are used strictly for authorised verification."
+                  : "ஏற்கப்படும் வடிவங்கள்: JPG, PNG, WebP அல்லது PDF (அதிகபட்சம் 5 MB). பதிவேற்றப்படும் ஆவணங்கள் அங்கீகரிக்கப்பட்ட சரிபார்ப்புக்கு மட்டுமே பயன்படுத்தப்படும்."}
+              </p>
+            </fieldset>
+
+            {/* 7. DECLARATION */}
             <fieldset
               id="section-declaration"
               className="form-stage form-stage--card declaration-stage"
             >
               <legend className="form-stage__head">
                 <span className="form-stage__num">
-                  {sectionStatus["section-declaration"] ? <Check aria-hidden="true" /> : "06"}
+                  {sectionStatus["section-declaration"] ? <Check aria-hidden="true" /> : "07"}
                 </span>
                 <span className="form-stage__titles">
                   <FileSignature className="form-stage__icon" aria-hidden="true" />
@@ -851,18 +1500,35 @@ function JoinItWingPage() {
                   party&apos;s principles and guidelines.
                 </p>
 
-                <label className="site-form__consent site-form__consent--box declaration-check">
+                <label
+                  id="declarationCheck"
+                  className={`site-form__consent site-form__consent--box declaration-check${fieldErrors["declaration"] ? " has-error" : ""}`}
+                >
                   <input
                     type="checkbox"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(fieldErrors["declaration"])}
                     checked={declared}
-                    onChange={(e) => setDeclared(e.target.checked)}
+                    onChange={(e) => {
+                      setDeclared(e.target.checked);
+                      if (e.target.checked) clearFieldError("declaration");
+                    }}
                   />
                   <span>
                     {language === "en"
                       ? "I agree to the above declaration and acknowledge that authorised personnel may review my submission."
                       : "மேற்கண்ட உறுதிமொழிக்கு ஒப்புக்கொள்கிறேன்; என் விவரங்களை அங்கீகரிக்கப்பட்ட நபர்கள் பரிசீலிக்கலாம் என்பதை ஏற்றுக்கொள்கிறேன்."}
+                    <span className="required-star" aria-hidden="true">
+                      *
+                    </span>
                   </span>
                 </label>
+                {fieldErrors["declaration"] && (
+                  <span className="field-error-text" role="alert">
+                    {fieldErrors["declaration"]}
+                  </span>
+                )}
               </div>
 
               <div className="signature-grid">
@@ -872,6 +1538,7 @@ function JoinItWingPage() {
                   ta="தேதி"
                   en="Date"
                   type="date"
+                  error={fieldErrors["declarationDate"]}
                 />
                 <ProfileField
                   id="declarationPlace"
@@ -879,8 +1546,11 @@ function JoinItWingPage() {
                   ta="இடம்"
                   en="Place"
                   type="text"
+                  error={fieldErrors["declarationPlace"]}
                 />
-                <div className="site-form__field">
+                <div
+                  className={`site-form__field${fieldErrors["applicantSignature"] ? " has-error" : ""}`}
+                >
                   <label htmlFor="applicantSignature">
                     <BilingualLabel ta="விண்ணப்பதாரர் கையொப்பம்" en="Applicant Signature" />
                   </label>
@@ -888,14 +1558,25 @@ function JoinItWingPage() {
                     id="applicantSignature"
                     name="applicantSignature"
                     type="text"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(fieldErrors["applicantSignature"])}
                     value={applicantSignature}
-                    onChange={(e) => setApplicantSignature(e.target.value)}
+                    onChange={(e) => {
+                      setApplicantSignature(e.target.value);
+                      clearFieldError("applicantSignature");
+                    }}
                     placeholder={
                       language === "en"
                         ? "Type full name or sign after printing"
                         : "பெயரைத் தட்டச்சு செய்க"
                     }
                   />
+                  {fieldErrors["applicantSignature"] && (
+                    <span className="field-error-text" role="alert">
+                      {fieldErrors["applicantSignature"]}
+                    </span>
+                  )}
                   {applicantSignature.trim() && (
                     <span className="signature-preview" aria-label="Signature preview">
                       {applicantSignature}
@@ -908,12 +1589,21 @@ function JoinItWingPage() {
             {/* Submit & Notice */}
             <div className="form-footer-bar join-print-hide">
               <div className="site-form__submit-row">
-                <Button type="button" disabled size="lg" className="join-submit-btn">
-                  {form
-                    ? t(form.submit)
-                    : language === "en"
-                      ? "Submit Registration"
-                      : "பதிவைச் சமர்ப்பிக்கவும்"}
+                <Button
+                  type="submit"
+                  disabled={submitState === "submitting"}
+                  size="lg"
+                  className="join-submit-btn"
+                >
+                  {submitState === "submitting"
+                    ? language === "en"
+                      ? "Submitting..."
+                      : "அனுப்பப்படுகிறது..."
+                    : form
+                      ? t(form.submit)
+                      : language === "en"
+                        ? "Submit Registration"
+                        : "பதிவைச் சமர்ப்பிக்கவும்"}
                 </Button>
                 <Button type="button" variant="outline" size="lg" onClick={() => window.print()}>
                   <Printer aria-hidden="true" />
@@ -925,10 +1615,33 @@ function JoinItWingPage() {
                 </Button>
                 <span className="join-submit-hint">
                   {language === "en"
-                    ? "Online submission opens after official LJK approval. Use Print / Save as PDF for offline submission."
-                    : "அதிகாரப்பூர்வ ஒப்புதலுக்குப் பிறகு இணையவழிச் சமர்ப்பிப்பு திறக்கப்படும்."}
+                    ? `Submissions are emailed to ${CONTACT_TO_EMAIL}. You can also Print / Save as PDF.`
+                    : `படிவ விவரங்கள் ${CONTACT_TO_EMAIL} மின்னஞ்சலுக்கு அனுப்பப்படும்.`}
                 </span>
               </div>
+
+              {submitState === "success" && submitMessage && (
+                <div
+                  role="status"
+                  className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+                >
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                  <span>{submitMessage}</span>
+                </div>
+              )}
+
+              {submitState === "error" && submitMessage && (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
+                    aria-hidden="true"
+                  />
+                  <span>{submitMessage}</span>
+                </div>
+              )}
 
               {form?.note && (
                 <aside className="content-note site-form__note">
@@ -953,12 +1666,122 @@ function JoinItWingPage() {
   );
 }
 
-function BilingualLabel({ ta, en }: { ta: string; en: string }) {
+function BilingualLabel({
+  ta,
+  en,
+  required = true,
+}: {
+  ta: string;
+  en: string;
+  required?: boolean;
+}) {
   return (
     <span className="bilingual-label">
       <span className="bilingual-label__ta">{ta}</span>
-      <span className="bilingual-label__en">{en}</span>
+      <span className="bilingual-label__en">
+        {en}
+        {required && (
+          <span className="required-star" aria-hidden="true">
+            *
+          </span>
+        )}
+      </span>
     </span>
+  );
+}
+
+interface DocumentUploadFieldProps {
+  id: string;
+  name: string;
+  boxId?: string;
+  ta: string;
+  en: string;
+  inputRef: { current: HTMLInputElement | null };
+  fileName: string;
+  error: string;
+  language: "en" | "ta";
+  onChange: (file: File | undefined) => void;
+  onClear: () => void;
+}
+
+function DocumentUploadField({
+  id,
+  name,
+  boxId,
+  ta,
+  en,
+  inputRef,
+  fileName,
+  error,
+  language,
+  onChange,
+  onClear,
+}: DocumentUploadFieldProps) {
+  return (
+    <div className="site-form__field">
+      <label htmlFor={id}>
+        <BilingualLabel ta={ta} en={en} />
+      </label>
+      <div
+        id={boxId}
+        className={`document-upload-box flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-2.5${error ? " has-error" : ""}`}
+      >
+        <input
+          ref={inputRef}
+          id={id}
+          name={name}
+          type="file"
+          accept="image/*,.pdf,application/pdf"
+          required
+          aria-required="true"
+          aria-invalid={Boolean(error)}
+          className="sr-only"
+          onChange={(e) => onChange(e.target.files?.[0])}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="join-print-hide"
+          onClick={() => inputRef.current?.click()}
+        >
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          <span>
+            {fileName
+              ? language === "en"
+                ? "Change File"
+                : "மாற்றவும்"
+              : language === "en"
+                ? "Upload Image / PDF"
+                : "படம் / PDF பதிவேற்றவும்"}
+          </span>
+        </Button>
+        {fileName ? (
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-2 text-xs font-medium text-foreground">
+            <span className="truncate" title={fileName}>
+              {fileName}
+            </span>
+            <button
+              type="button"
+              className="join-print-hide inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+              aria-label={language === "en" ? "Remove file" : "கோப்பை நீக்கவும்"}
+              onClick={onClear}
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <span className="text-xs text-muted-foreground">
+            {language === "en" ? "No file selected" : "கோப்பு தேர்ந்தெடுக்கப்படவில்லை"}
+          </span>
+        )}
+      </div>
+      {error && (
+        <span className="mt-1 block text-xs font-medium text-destructive" role="alert">
+          {error}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -979,6 +1802,7 @@ interface ProfileFieldProps {
   inputMode?: "numeric" | "text" | "tel" | "email";
   value?: string;
   onChange?: (value: string) => void;
+  error?: string | undefined;
 }
 
 function ProfileField({
@@ -998,6 +1822,7 @@ function ProfileField({
   inputMode,
   value,
   onChange,
+  error,
 }: ProfileFieldProps) {
   const controlledProps =
     value !== undefined && onChange !== undefined
@@ -1009,10 +1834,22 @@ function ProfileField({
       : {};
 
   return (
-    <label className={`site-form__field${wide ? " site-form__field--wide" : ""}`} htmlFor={id}>
+    <label
+      className={`site-form__field${wide ? " site-form__field--wide" : ""}${error ? " has-error" : ""}`}
+      htmlFor={id}
+    >
       <BilingualLabel ta={ta} en={en} />
       {type === "textarea" ? (
-        <textarea id={id} name={name} rows={rows} placeholder={placeholder} {...controlledProps} />
+        <textarea
+          id={id}
+          name={name}
+          rows={rows}
+          placeholder={placeholder}
+          required
+          aria-required="true"
+          aria-invalid={Boolean(error)}
+          {...controlledProps}
+        />
       ) : (
         <input
           id={id}
@@ -1025,8 +1862,16 @@ function ProfileField({
           list={list}
           autoComplete={autoComplete}
           inputMode={inputMode}
+          required
+          aria-required="true"
+          aria-invalid={Boolean(error)}
           {...controlledProps}
         />
+      )}
+      {error && (
+        <span className="field-error-text" role="alert">
+          {error}
+        </span>
       )}
     </label>
   );
