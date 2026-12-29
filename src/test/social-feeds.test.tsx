@@ -18,6 +18,7 @@ import {
   YOUTUBE_SHORTS_RSS_URL,
   isLikelyYouTubeShort,
   parseYouTubeAtomFeed,
+  parseYouTubeChannelPageHtml,
   sanitizeHttpUrl,
   splitAndDedupeYouTubeVideos,
   type SocialFeedsResponse,
@@ -108,6 +109,137 @@ describe("YouTube feed helpers", () => {
     expect(fullVideos[0]?.videoId).toBe("fullVid0001");
     expect(shorts).toHaveLength(1);
     expect(shorts[0]?.videoId).toBe("shortVid002");
+  });
+
+  it("parses YouTube channel Videos and Shorts HTML fallback pages", () => {
+    const videosData = {
+      contents: {
+        twoColumnBrowseResultsRenderer: {
+          tabs: [
+            {
+              tabRenderer: {
+                selected: true,
+                content: {
+                  richGridRenderer: {
+                    contents: [
+                      {
+                        richItemRenderer: {
+                          content: {
+                            lockupViewModel: {
+                              contentId: "dE_Ia2_LXEw",
+                              contentImage: {
+                                thumbnailViewModel: {
+                                  image: {
+                                    sources: [
+                                      { url: "https://i.ytimg.com/vi/dE_Ia2_LXEw/hq720.jpg", width: 720 },
+                                    ],
+                                  },
+                                },
+                              },
+                              metadata: {
+                                lockupMetadataViewModel: {
+                                  title: { content: "LJK Speech" },
+                                  metadata: {
+                                    contentMetadataViewModel: {
+                                      metadataRows: [
+                                        {
+                                          metadataParts: [
+                                            { text: { content: "15" }, accessibilityLabel: "15 views" },
+                                            { text: { content: "2w ago" }, accessibilityLabel: "2 weeks ago" },
+                                          ],
+                                        },
+                                      ],
+                                    },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+    const shortsData = {
+      contents: {
+        twoColumnBrowseResultsRenderer: {
+          tabs: [
+            {
+              tabRenderer: {
+                selected: true,
+                content: {
+                  richGridRenderer: {
+                    contents: [
+                      {
+                        richItemRenderer: {
+                          content: {
+                            shortsLockupViewModel: {
+                              entityId: "shorts-shelf-item-QJZ1P5fmaTI",
+                              onTap: {
+                                innertubeCommand: {
+                                  reelWatchEndpoint: { videoId: "QJZ1P5fmaTI" },
+                                },
+                              },
+                              overlayMetadata: {
+                                primaryText: { content: "CM in Snooze Mode" },
+                              },
+                              thumbnailViewModel: {
+                                thumbnailViewModel: {
+                                  image: {
+                                    sources: [
+                                      { url: "https://i.ytimg.com/vi/QJZ1P5fmaTI/oar2.jpg", width: 405 },
+                                    ],
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    const nowMs = Date.UTC(2026, 11, 29);
+    const full = parseYouTubeChannelPageHtml(
+      `<script>var ytInitialData = ${JSON.stringify(videosData)};</script>`,
+      "full",
+      12,
+      nowMs,
+    );
+    const shorts = parseYouTubeChannelPageHtml(
+      `<script>var ytInitialData = ${JSON.stringify(shortsData)};</script>`,
+      "short",
+      12,
+      nowMs,
+    );
+
+    expect(full).toHaveLength(1);
+    expect(full[0]).toMatchObject({
+      videoId: "dE_Ia2_LXEw",
+      title: "LJK Speech",
+      url: "https://www.youtube.com/watch?v=dE_Ia2_LXEw",
+      videoKind: "full",
+    });
+    expect(shorts).toHaveLength(1);
+    expect(shorts[0]).toMatchObject({
+      videoId: "QJZ1P5fmaTI",
+      title: "CM in Snooze Mode",
+      url: "https://www.youtube.com/shorts/QJZ1P5fmaTI",
+      videoKind: "short",
+    });
   });
 });
 

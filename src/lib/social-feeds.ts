@@ -1,6 +1,8 @@
 export const YOUTUBE_CHANNEL_ID = "UCPv_o4d76xfTAxIXP34Inkg";
 export const YOUTUBE_CHANNEL_SUFFIX = YOUTUBE_CHANNEL_ID.replace(/^UC/, "");
 export const YOUTUBE_CHANNEL_URL = `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`;
+export const YOUTUBE_CHANNEL_VIDEOS_URL = `${YOUTUBE_CHANNEL_URL}/videos`;
+export const YOUTUBE_CHANNEL_SHORTS_URL = `${YOUTUBE_CHANNEL_URL}/shorts`;
 export const YOUTUBE_RSS_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`;
 export const YOUTUBE_FULL_VIDEOS_RSS_URL = `https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${YOUTUBE_CHANNEL_SUFFIX}`;
 export const YOUTUBE_SHORTS_RSS_URL = `https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH${YOUTUBE_CHANNEL_SUFFIX}`;
@@ -183,11 +185,310 @@ export function parseYouTubeAtomFeed(
       description,
       url: normalizedUrl,
       publishedAt,
-      thumbnailUrl,
+      ...(thumbnailUrl ? { thumbnailUrl } : {}),
       author,
-      videoId,
+      ...(videoId ? { videoId } : {}),
       videoKind,
     });
+
+    if (items.length >= limit) break;
+  }
+
+  return items;
+}
+
+function parseRelativeTimeToIso(raw?: string, nowMs = Date.now()): string {
+  if (!raw) return new Date(0).toISOString();
+  const normalized = raw.trim().toLowerCase();
+  const match = normalized.match(
+    /(\d+)\s*(s|sec|second|seconds|m|min|minute|minutes|h|hr|hour|hours|d|day|days|w|wk|week|weeks|mo|month|months|y|yr|year|years)\b/,
+  );
+  if (!match?.[1] || !match[2]) return new Date(0).toISOString();
+  const amount = Number.parseInt(match[1], 10);
+  if (!Number.isFinite(amount) || amount <= 0) return new Date(0).toISOString();
+
+  const unit = match[2];
+  let unitMs = 0;
+  if (unit.startsWith("s")) unitMs = 1000;
+  else if (unit === "m" || unit.startsWith("min")) unitMs = 60 * 1000;
+  else if (unit.startsWith("h")) unitMs = 60 * 60 * 1000;
+  else if (unit.startsWith("d")) unitMs = 24 * 60 * 60 * 1000;
+  else if (unit.startsWith("w")) unitMs = 7 * 24 * 60 * 60 * 1000;
+  else if (unit === "mo" || unit.startsWith("month")) unitMs = 30 * 24 * 60 * 60 * 1000;
+  else if (unit.startsWith("y")) unitMs = 365 * 24 * 60 * 60 * 1000;
+
+  if (unitMs <= 0) return new Date(0).toISOString();
+  return new Date(Math.max(0, nowMs - amount * unitMs)).toISOString();
+}
+
+function pickBestThumbnail(sources: unknown): string | undefined {
+  if (!Array.isArray(sources) || sources.length === 0) return undefined;
+  let bestUrl: string | undefined;
+  let bestWidth = -1;
+  for (const entry of sources) {
+    if (!entry || typeof entry !== "object") continue;
+    const candidate = entry as { url?: unknown; width?: unknown };
+    if (typeof candidate.url !== "string") continue;
+    const safeUrl = sanitizeHttpUrl(candidate.url);
+    if (!safeUrl) continue;
+    const width = typeof candidate.width === "number" ? candidate.width : 0;
+    if (width >= bestWidth) {
+      bestWidth = width;
+      bestUrl = safeUrl;
+    }
+  }
+  return bestUrl;
+}
+
+function extractYtInitialData(html: string): Record<string, unknown> | null {
+  const patterns = [
+    /var\s+ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/,
+    /ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/,
+    /window\["ytInitialData"\]\s*=\s*(\{[\s\S]*?\});/,
+  ];
+  for (const pattern of patterns) {
+    const match = html.match(pattern);
+    if (!match?.[1]) continue;
+    try {
+      const parsed: unknown = JSON.parse(match[1]);
+      if (parsed && typeof parsed === "object") {
+        return parsed as Record<string, unknown>;
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+function extractRichGridContents(data: Record<string, unknown>): unknown[] {
+  const contents = data["contents"] as Record<string, unknown> | undefined;
+  const twoCol = contents?.["twoColumnBrowseResultsRenderer"] as
+    | Record<string, unknown>
+    | undefined;
+  const tabs = twoCol?.["tabs"];
+  if (!Array.isArray(tabs)) return [];
+
+  const activeTab = tabs.find((tab) => {
+    const renderer = (tab as Record<string, unknown> | undefined)?.["tabRenderer"] as
+      | Record<string, unknown>
+      | undefined;
+    return renderer?.["selected"] === true;
+  }) as Record<string, unknown> | undefined;
+
+  const renderer = activeTab?.["tabRenderer"] as Record<string, unknown> | undefined;
+  const tabContent = renderer?.["content"] as Record<string, unknown> | undefined;
+  const richGrid = tabContent?.["richGridRenderer"] as Record<string, unknown> | undefined;
+  return Array.isArray(richGrid?.["contents"]) ? richGrid["contents"] : [];
+}
+
+export function parseYouTubeChannelPageHtml(
+  html: string,
+  kind: YouTubeVideoKind,
+  limit = 12,
+  nowMs = Date.now(),
+): YouTubeVideoItem[] {
+  const data = extractYtInitialData(html);
+  if (!data) return [];
+
+  const gridContents = extractRichGridContents(data);
+  const items: YouTubeVideoItem[] = [];
+
+  for (const entry of gridContents) {
+    const richItem = (entry as Record<string, unknown> | undefined)?.["richItemRenderer"] as
+      | Record<string, unknown>
+      | undefined;
+    const content = richItem?.["content"] as Record<string, unknown> | undefined;
+    if (!content) continue;
+
+    if (kind === "short") {
+      const shortsVm = content["shortsLockupViewModel"] as Record<string, unknown> | undefined;
+      const reelItem = content["reelItemRenderer"] as Record<string, unknown> | undefined;
+
+      if (shortsVm) {
+        const onTap = shortsVm["onTap"] as Record<string, unknown> | undefined;
+        const cmd = onTap?.["innertubeCommand"] as Record<string, unknown> | undefined;
+        const reelEndpoint = cmd?.["reelWatchEndpoint"] as Record<string, unknown> | undefined;
+        const entityId =
+          typeof shortsVm["entityId"] === "string"
+            ? shortsVm["entityId"].replace(/^shorts-shelf-item-/i, "")
+            : undefined;
+        const videoId = extractYouTubeVideoId(
+          undefined,
+          typeof reelEndpoint?.["videoId"] === "string" ? reelEndpoint["videoId"] : entityId,
+        );
+        if (!videoId) continue;
+
+        const overlayMetadata = shortsVm["overlayMetadata"] as Record<string, unknown> | undefined;
+        const primaryText = overlayMetadata?.["primaryText"] as Record<string, unknown> | undefined;
+        const rawTitle =
+          typeof primaryText?.["content"] === "string"
+            ? primaryText["content"]
+            : typeof shortsVm["accessibilityText"] === "string"
+              ? shortsVm["accessibilityText"]
+              : "YouTube Short";
+        const title = stripHtmlToText(rawTitle, 140);
+
+        const thumbVm = shortsVm["thumbnailViewModel"] as Record<string, unknown> | undefined;
+        const innerThumbVm = thumbVm?.["thumbnailViewModel"] as Record<string, unknown> | undefined;
+        const imageObj = innerThumbVm?.["image"] as Record<string, unknown> | undefined;
+        const fallbackThumb = shortsVm["thumbnail"] as Record<string, unknown> | undefined;
+        const endpointThumb = reelEndpoint?.["thumbnail"] as Record<string, unknown> | undefined;
+
+        const thumbnailUrl =
+          pickBestThumbnail(imageObj?.["sources"]) ??
+          pickBestThumbnail(fallbackThumb?.["sources"]) ??
+          pickBestThumbnail(endpointThumb?.["thumbnails"]) ??
+          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+
+        items.push({
+          id: `youtube-${videoId}`,
+          title,
+          description: "",
+          url: `https://www.youtube.com/shorts/${videoId}`,
+          publishedAt: new Date(0).toISOString(),
+          thumbnailUrl,
+          author: DEFAULT_AUTHOR,
+          videoId,
+          videoKind: "short",
+        });
+      } else if (reelItem) {
+        const videoId = extractYouTubeVideoId(
+          undefined,
+          typeof reelItem["videoId"] === "string" ? reelItem["videoId"] : undefined,
+        );
+        if (!videoId) continue;
+        const headline = reelItem["headline"] as Record<string, unknown> | undefined;
+        const rawTitle =
+          typeof headline?.["simpleText"] === "string" ? headline["simpleText"] : "YouTube Short";
+        const thumbObj = reelItem["thumbnail"] as Record<string, unknown> | undefined;
+        const thumbnailUrl =
+          pickBestThumbnail(thumbObj?.["thumbnails"]) ??
+          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+
+        items.push({
+          id: `youtube-${videoId}`,
+          title: stripHtmlToText(rawTitle, 140),
+          description: "",
+          url: `https://www.youtube.com/shorts/${videoId}`,
+          publishedAt: new Date(0).toISOString(),
+          thumbnailUrl,
+          author: DEFAULT_AUTHOR,
+          videoId,
+          videoKind: "short",
+        });
+      }
+    } else {
+      const lockupVm = content["lockupViewModel"] as Record<string, unknown> | undefined;
+      const videoRenderer = content["videoRenderer"] as Record<string, unknown> | undefined;
+
+      if (lockupVm) {
+        const videoId = extractYouTubeVideoId(
+          undefined,
+          typeof lockupVm["contentId"] === "string" ? lockupVm["contentId"] : undefined,
+        );
+        if (!videoId) continue;
+
+        const metadata = lockupVm["metadata"] as Record<string, unknown> | undefined;
+        const lockupMeta = metadata?.["lockupMetadataViewModel"] as
+          | Record<string, unknown>
+          | undefined;
+        const titleObj = lockupMeta?.["title"] as Record<string, unknown> | undefined;
+        const rawTitle =
+          typeof titleObj?.["content"] === "string" ? titleObj["content"] : "YouTube Video";
+
+        const metaContainer = lockupMeta?.["metadata"] as Record<string, unknown> | undefined;
+        const contentMeta = metaContainer?.["contentMetadataViewModel"] as
+          | Record<string, unknown>
+          | undefined;
+        const rows = contentMeta?.["metadataRows"];
+        let relativeTime: string | undefined;
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            const parts = (row as Record<string, unknown> | undefined)?.["metadataParts"];
+            if (!Array.isArray(parts)) continue;
+            for (const part of parts) {
+              const partObj = part as Record<string, unknown> | undefined;
+              const label =
+                typeof partObj?.["accessibilityLabel"] === "string"
+                  ? partObj["accessibilityLabel"]
+                  : typeof (partObj?.["text"] as Record<string, unknown> | undefined)?.[
+                        "content"
+                      ] === "string"
+                    ? ((partObj?.["text"] as Record<string, unknown>)["content"] as string)
+                    : undefined;
+              if (label && /\bago\b/i.test(label)) {
+                relativeTime = label;
+                break;
+              }
+            }
+            if (relativeTime) break;
+          }
+        }
+
+        const contentImage = lockupVm["contentImage"] as Record<string, unknown> | undefined;
+        const thumbVm = contentImage?.["thumbnailViewModel"] as Record<string, unknown> | undefined;
+        const imageObj = thumbVm?.["image"] as Record<string, unknown> | undefined;
+        const thumbnailUrl =
+          pickBestThumbnail(imageObj?.["sources"]) ??
+          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+
+        items.push({
+          id: `youtube-${videoId}`,
+          title: stripHtmlToText(rawTitle, 140),
+          description: "",
+          url: `https://www.youtube.com/watch?v=${videoId}`,
+          publishedAt: parseRelativeTimeToIso(relativeTime, nowMs),
+          thumbnailUrl,
+          author: DEFAULT_AUTHOR,
+          videoId,
+          videoKind: "full",
+        });
+      } else if (videoRenderer) {
+        const videoId = extractYouTubeVideoId(
+          undefined,
+          typeof videoRenderer["videoId"] === "string" ? videoRenderer["videoId"] : undefined,
+        );
+        if (!videoId) continue;
+
+        const titleObj = videoRenderer["title"] as Record<string, unknown> | undefined;
+        const runs = titleObj?.["runs"];
+        const rawTitle = Array.isArray(runs)
+          ? runs
+              .map((run) => {
+                const text = (run as Record<string, unknown> | undefined)?.["text"];
+                return typeof text === "string" ? text : "";
+              })
+              .join("")
+          : typeof titleObj?.["simpleText"] === "string"
+            ? titleObj["simpleText"]
+            : "YouTube Video";
+
+        const publishedObj = videoRenderer["publishedTimeText"] as
+          | Record<string, unknown>
+          | undefined;
+        const relativeTime =
+          typeof publishedObj?.["simpleText"] === "string"
+            ? publishedObj["simpleText"]
+            : undefined;
+        const thumbObj = videoRenderer["thumbnail"] as Record<string, unknown> | undefined;
+        const thumbnailUrl =
+          pickBestThumbnail(thumbObj?.["thumbnails"]) ??
+          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+
+        items.push({
+          id: `youtube-${videoId}`,
+          title: stripHtmlToText(rawTitle, 140),
+          description: "",
+          url: `https://www.youtube.com/watch?v=${videoId}`,
+          publishedAt: parseRelativeTimeToIso(relativeTime, nowMs),
+          thumbnailUrl,
+          author: DEFAULT_AUTHOR,
+          videoId,
+          videoKind: "full",
+        });
+      }
+    }
 
     if (items.length >= limit) break;
   }

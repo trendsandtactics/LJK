@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   BookOpen,
-  Compass,
   Eye,
   Handshake,
   Laptop,
@@ -39,27 +38,6 @@ const commitmentPillars: { icon: LucideIcon; label: LocalizedText }[] = [
   {
     icon: Network,
     label: { en: "Effective Coordination", ta: "சிறந்த ஒருங்கிணைப்பு" },
-  },
-];
-
-const nextSteps = [
-  {
-    to: "/ideology" as const,
-    icon: Compass,
-    title: contentPages["/ideology"].title,
-    desc: contentPages["/ideology"].lead,
-  },
-  {
-    to: "/activities" as const,
-    icon: Laptop,
-    title: contentPages["/activities"].title,
-    desc: contentPages["/activities"].lead,
-  },
-  {
-    to: "/join-it-wing" as const,
-    icon: Handshake,
-    title: contentPages["/join-it-wing"].title,
-    desc: contentPages["/join-it-wing"].lead,
   },
 ];
 
@@ -232,40 +210,6 @@ function MissionVisionPage() {
           </div>
         </section>
       )}
-
-      <section className="activities-section" aria-labelledby="mission-next-title">
-        <div className="section-inner">
-          <header className="activities-section__heading">
-            <div className="activities-section__heading-copy">
-              <p className="eyebrow">{language === "en" ? "Explore More" : "மேலும் அறிய"}</p>
-              <h2 id="mission-next-title">
-                {language === "en"
-                  ? "See How We Put Our Vision Into Practice"
-                  : "எங்கள் தொலைநோக்கின் செயல் வடிவங்கள்"}
-              </h2>
-            </div>
-          </header>
-
-          <div className="explore-cards-grid">
-            {nextSteps.map((step) => {
-              const Icon = step.icon;
-              return (
-                <Link to={step.to} className="explore-card" key={step.to}>
-                  <span className="activity-item__icon" aria-hidden="true">
-                    <Icon />
-                  </span>
-                  <h3>{t(step.title)}</h3>
-                  <p>{t(step.desc)}</p>
-                  <span className="explore-card__cta">
-                    {language === "en" ? "Explore" : "பார்க்க"}
-                    <ArrowRight aria-hidden="true" />
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
       <SubpageCta
         id="mission-cta-title"

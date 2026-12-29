@@ -160,20 +160,7 @@ export function AboutSection({
             </div>
 
             {/* CTA */}
-            <div className="mt-8 sm:mt-9">
-              <Link
-                to="/about-us"
-                className="group inline-flex w-full items-center justify-center gap-3.5 rounded-full bg-red-700 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-900/20 transition-all duration-300 hover:bg-[#10234b] sm:w-auto sm:gap-4 sm:px-8 sm:py-4"
-              >
-                <span>
-                  {isTamil ? "எங்கள் தொலைநோக்கை அறிக" : "Discover Our Vision"}
-                </span>
 
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 transition-transform duration-300 group-hover:translate-x-1">
-                  <ArrowUpRight className="h-[18px] w-[18px]" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
           </div>
         </div>
       </div>
