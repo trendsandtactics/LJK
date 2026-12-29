@@ -2020,21 +2020,21 @@
 /* MOBILE */
 
 @media (max-width: 768px) {
-  .social-links:not(.site-footer__socials) {
+  .social-links:not(.site-footer__socials):not(.social-feed-head__socials) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     width: 100%;
   }
 
-  .social-links:not(.site-footer__socials) .social-link {
+  .social-links:not(.site-footer__socials):not(.social-feed-head__socials) .social-link {
     min-width: 0;
     min-height: 56px;
     padding: 9px 10px;
     gap: 9px;
   }
 
-  .social-links:not(.site-footer__socials) .social-link__icon {
+  .social-links:not(.site-footer__socials):not(.social-feed-head__socials) .social-link__icon {
     width: 32px;
     height: 32px;
   }
@@ -9110,6 +9110,47 @@
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
+}
+
+.social-feed-head__socials {
+  gap: 0.55rem;
+}
+
+.social-feed-head__socials .social-link {
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 2px 8px rgba(10, 26, 63, 0.08);
+}
+
+.social-feed-head__socials .social-link__icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.social-feed-head__socials .social-link__icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.social-feed-head__socials .social-link--x {
+  --social-accent: #080808;
+}
+
+.social-feed-head__socials .social-link:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  border-color: var(--social-accent);
+  box-shadow: 0 8px 18px rgba(10, 26, 63, 0.14);
 }
 
 .social-feed-updated {

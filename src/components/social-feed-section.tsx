@@ -11,13 +11,8 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "@/components/site-layout";
-import { SocialIcon } from "@/components/social-links";
-import { Button } from "@/components/ui/button";
-import {
-  YOUTUBE_CHANNEL_URL,
-  type SocialFeedsResponse,
-  type YouTubeVideoItem,
-} from "@/lib/social-feeds";
+import { SocialLinks } from "@/components/social-links";
+import { type SocialFeedsResponse, type YouTubeVideoItem } from "@/lib/social-feeds";
 import { getSocialFeeds } from "@/lib/social-feeds.server";
 
 type FilterValue = "all" | "short" | "full";
@@ -162,15 +157,7 @@ export function SocialFeedSection({
           </div>
 
           <div className="social-feed-head__actions">
-            <Button asChild size="sm" className="yt-channel-cta">
-              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">
-                <span className="yt-channel-cta__icon" aria-hidden="true">
-                  <SocialIcon id="youtube" />
-                </span>
-                <span>{language === "en" ? "Open YouTube" : "YouTube திறக்க"}</span>
-                <ExternalLink aria-hidden="true" />
-              </a>
-            </Button>
+            <SocialLinks className="social-feed-head__socials" />
           </div>
         </header>
 
