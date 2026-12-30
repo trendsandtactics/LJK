@@ -346,7 +346,7 @@ export const leadershipProfile = {
   itWingSecretary: {
     eyebrow: c("IT Wing Leadership · Tamil Nadu", "தகவல் தொழில்நுட்ப அணித் தலைமை · தமிழ்நாடு"),
     designation: c("STATE SECRETARY – IT WING", "மாநிலச் செயலாளர் · தகவல் தொழில்நுட்ப அணி"),
-    name: c("Krishnaaraj", "கிருஷ்ணராஜ்"),
+    name: c("Krishnaraj", "கிருஷ்ணராஜ்"),
     subtitle: c(
       "State Secretary – IT Wing, Latchiya Jananayaka Katchi (LJK) | Tamil Nadu",
       "மாநிலச் செயலாளர் – தகவல் தொழில்நுட்ப அணி, லட்சிய ஜனநாயகக் கட்சி (LJK) | தமிழ்நாடு",
