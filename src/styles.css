@@ -3574,47 +3574,52 @@
   text-transform: none;
 }
 
-/* Featured Profile (Dark Royal Navy) */
+/* Featured Profile (Dark Royal Navy) — 1st card: Big */
 
 .state-leader-card--featured {
   display: grid;
-  grid-template-columns: minmax(260px, 0.68fr) minmax(0, 1.32fr);
-  margin-bottom: 22px;
+  grid-template-columns: minmax(340px, 0.72fr) minmax(0, 1.28fr);
+  margin-bottom: 26px;
   border: 1px solid rgba(242, 189, 37, 0.35);
-  border-radius: 22px;
+  border-radius: 24px;
   background:
     radial-gradient(circle at 95% 15%, rgba(242, 189, 37, 0.16) 0%, transparent 40%),
     linear-gradient(135deg, #0b1d3a 0%, #102750 62%, #15346a 100%);
-  box-shadow: 0 22px 50px -22px rgba(7, 23, 52, 0.52);
+  box-shadow: 0 24px 54px -22px rgba(7, 23, 52, 0.56);
 }
 
 .state-leader-card--featured .state-leader-card__media {
-  min-height: 290px;
-  border-radius: 22px 0 0 22px;
+  min-height: 360px;
+  border-radius: 24px 0 0 24px;
 }
 
 .state-leader-card--featured .state-leader-card__media-inner {
-  border-radius: 17px 14px 14px 17px;
+  border-radius: 19px 14px 14px 19px;
 }
 
 .state-leader-card--featured .state-leader-card__media img {
   object-position: 54% 12%;
 }
 
+.state-leader-card--featured .state-leader-card__role {
+  padding: 6px 12px;
+  font-size: 10.5px;
+}
+
 .state-leader-card--featured .state-leader-card__body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 26px 32px;
+  padding: 36px 42px;
 }
 
 .state-leader-card__eyebrow {
   display: inline-block;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   color: #f5c52b;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.9px;
 }
 
 .state-leader-card__name {
@@ -3626,7 +3631,7 @@
 
 .state-leader-card--featured .state-leader-card__name {
   color: #fff;
-  font-size: clamp(24px, 2.4vw, 32px);
+  font-size: clamp(28px, 2.8vw, 38px);
 }
 
 .state-leader-card__subtitle {
@@ -3639,7 +3644,7 @@
 
 .state-leader-card--featured .state-leader-card__subtitle {
   color: rgba(255, 235, 168, 0.94);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* Bio & Read More Toggle */
@@ -3658,8 +3663,8 @@
 
 .state-leader-card--featured .state-leader-card__bio p {
   color: rgba(235, 241, 252, 0.88);
-  font-size: 13.5px;
-  line-height: 1.68;
+  font-size: 14.5px;
+  line-height: 1.7;
 }
 
 .state-leader-card__toggle {
@@ -3709,9 +3714,11 @@
 }
 
 .state-leader-card--featured .state-leader-card__pillars span {
+  padding: 6px 12px;
   border: 1px solid rgba(245, 197, 43, 0.45);
   background: rgba(245, 197, 43, 0.14);
   color: #ffe382;
+  font-size: 11px;
 }
 
 /* Metadata */
@@ -3726,6 +3733,8 @@
 }
 
 .state-leader-card--featured .state-leader-card__meta {
+  margin-top: 22px;
+  padding-top: 16px;
   border-top-color: rgba(255, 255, 255, 0.16);
 }
 
@@ -3773,34 +3782,39 @@
   overflow-wrap: anywhere;
 }
 
-.state-leader-card--featured .state-leader-card__meta dd {
-  color: #fff;
+.state-leader-card--featured .state-leader-card__meta-item > svg {
+  width: 20px;
+  height: 20px;
 }
 
-/* Secondary Cards (full-width stacked in order: 2nd & 3rd) */
+.state-leader-card--featured .state-leader-card__meta dd {
+  color: #fff;
+  font-size: 12.5px;
+}
+
+/* Secondary Cards (cascading sizes in order: 2nd little big, 3rd little bit small) */
 
 .state-leadership__grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 22px;
+  gap: 24px;
 }
 
 .state-leader-card--secondary {
   display: grid;
-  grid-template-columns: minmax(260px, 0.68fr) minmax(0, 1.32fr);
   align-items: stretch;
   gap: 0;
   padding: 0;
+  margin-inline: auto;
 }
 
 .state-leader-card--secondary .state-leader-card__media {
   width: 100%;
-  min-height: 290px;
-  border-radius: 22px 0 0 22px;
+  border-radius: 20px 0 0 20px;
 }
 
 .state-leader-card--secondary .state-leader-card__media-inner {
-  border-radius: 17px 14px 14px 17px;
+  border-radius: 16px 13px 13px 16px;
 }
 
 .state-leader-card--secondary .state-leader-card__media img {
@@ -3811,30 +3825,149 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+/* 2nd Card (Nellai Jeeva): Little big */
+
+.state-leader-card--secondary:nth-child(1) {
+  width: 88%;
+  grid-template-columns: minmax(270px, 0.64fr) minmax(0, 1.36fr);
+}
+
+.state-leader-card--secondary:nth-child(1) .state-leader-card__media {
+  min-height: 290px;
+}
+
+.state-leader-card--secondary:nth-child(1) .state-leader-card__body {
   padding: 26px 32px;
 }
 
-.state-leader-card--secondary .state-leader-card__meta {
+.state-leader-card--secondary:nth-child(1) .state-leader-card__name {
+  font-size: clamp(22px, 2vw, 26px);
+}
+
+.state-leader-card--secondary:nth-child(1) .state-leader-card__subtitle {
+  font-size: 12.5px;
+}
+
+.state-leader-card--secondary:nth-child(1) .state-leader-card__bio p {
+  font-size: 13px;
+}
+
+.state-leader-card--secondary:nth-child(1) .state-leader-card__meta {
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 16px;
   padding-top: 14px;
 }
 
-.state-leader-card--secondary .state-leader-card__meta-item {
+.state-leader-card--secondary:nth-child(1) .state-leader-card__meta-item {
   gap: 9px;
 }
 
-.state-leader-card--secondary .state-leader-card__meta-item:not(:first-child) {
+.state-leader-card--secondary:nth-child(1) .state-leader-card__meta-item:not(:first-child) {
   padding-left: 12px;
 }
 
-.state-leader-card--secondary .state-leader-card__meta-item > svg {
+.state-leader-card--secondary:nth-child(1) .state-leader-card__meta-item > svg {
   width: 18px;
   height: 18px;
 }
 
-.state-leader-card--secondary .state-leader-card__meta dd {
+.state-leader-card--secondary:nth-child(1) .state-leader-card__meta dd {
   font-size: 11.5px;
+}
+
+/* 3rd Card (Krishnaaraj): Little bit small */
+
+.state-leader-card--secondary:nth-child(2) {
+  width: 74%;
+  grid-template-columns: minmax(215px, 0.56fr) minmax(0, 1.44fr);
+  border-radius: 18px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__media {
+  min-height: 225px;
+  border-radius: 18px 0 0 18px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__media-inner {
+  border-radius: 14px 11px 11px 14px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__role {
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  font-size: 8.5px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__body {
+  padding: 18px 24px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__name {
+  font-size: 19px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__subtitle {
+  font-size: 11.5px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__accent {
+  width: 38px;
+  height: 2.5px;
+  margin-top: 7px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__bio {
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__bio p {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__toggle {
+  font-size: 11px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__pillars {
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__pillars span {
+  padding: 4px 9px;
+  font-size: 9.5px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__meta {
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__meta-item {
+  gap: 7px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__meta-item:not(:first-child) {
+  padding-left: 10px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__meta-item > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__meta dt {
+  font-size: 8.5px;
+}
+
+.state-leader-card--secondary:nth-child(2) .state-leader-card__meta dd {
+  font-size: 10.5px;
 }
 
 /* ==========================================
@@ -3850,14 +3983,42 @@
     width: calc(100% - 36px);
   }
 
-  .state-leader-card--featured,
-  .state-leader-card--secondary {
+  .state-leader-card--featured {
     grid-template-columns: 0.78fr 1.22fr;
   }
 
-  .state-leader-card--featured .state-leader-card__body,
-  .state-leader-card--secondary .state-leader-card__body {
-    padding: 22px;
+  .state-leader-card--featured .state-leader-card__media {
+    min-height: 310px;
+  }
+
+  .state-leader-card--featured .state-leader-card__body {
+    padding: 24px;
+  }
+
+  .state-leader-card--secondary:nth-child(1) {
+    width: 94%;
+    grid-template-columns: 0.74fr 1.26fr;
+  }
+
+  .state-leader-card--secondary:nth-child(1) .state-leader-card__media {
+    min-height: 250px;
+  }
+
+  .state-leader-card--secondary:nth-child(1) .state-leader-card__body {
+    padding: 20px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) {
+    width: 86%;
+    grid-template-columns: 0.68fr 1.32fr;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__media {
+    min-height: 200px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__body {
+    padding: 16px 18px;
   }
 
   .state-leader-card__meta {
@@ -3903,13 +4064,13 @@
   }
 
   .state-leader-card--featured .state-leader-card__media {
-    height: 310px;
+    height: 300px;
     min-height: 0;
-    border-radius: 22px 22px 0 0;
+    border-radius: 24px 24px 0 0;
   }
 
   .state-leader-card--featured .state-leader-card__media-inner {
-    border-radius: 18px 18px 12px 12px;
+    border-radius: 19px 19px 12px 12px;
   }
 
   .state-leader-card--featured .state-leader-card__body {
@@ -3917,7 +4078,7 @@
   }
 
   .state-leader-card--featured .state-leader-card__name {
-    font-size: 24px;
+    font-size: 25px;
   }
 
   .state-leadership__grid {
@@ -3930,23 +4091,125 @@
     flex-direction: column;
   }
 
-  .state-leader-card--secondary .state-leader-card__media {
-    height: auto;
+  .state-leader-card--secondary:nth-child(1) {
+    width: 96%;
+  }
+
+  .state-leader-card--secondary:nth-child(1) .state-leader-card__media {
+    height: 235px;
     min-height: 0;
-    aspect-ratio: 1 / 1;
-    border-radius: 22px 22px 0 0;
+    border-radius: 20px 20px 0 0;
   }
 
-  .state-leader-card--secondary .state-leader-card__media-inner {
-    border-radius: 18px 18px 12px 12px;
+  .state-leader-card--secondary:nth-child(1) .state-leader-card__media-inner {
+    border-radius: 16px 16px 12px 12px;
   }
 
-  .state-leader-card--secondary .state-leader-card__body {
+  .state-leader-card--secondary:nth-child(1) .state-leader-card__body {
     padding: 18px 16px;
   }
 
-  .state-leader-card--secondary .state-leader-card__name {
-    font-size: 20px;
+  .state-leader-card--secondary:nth-child(1) .state-leader-card__name {
+    font-size: 21px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) {
+    width: 76%;
+    max-width: 270px;
+    border-radius: 16px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__media {
+    height: 150px;
+    min-height: 0;
+    padding: 2.5px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__media-inner {
+    border-radius: 13px 13px 9px 9px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__role {
+    left: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    padding: 3px 7px;
+    font-size: 7.5px;
+    letter-spacing: 0.45px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__body {
+    padding: 12px 12px 13px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__name {
+    font-size: 16px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__subtitle {
+    margin-top: 3px;
+    font-size: 10.5px;
+    line-height: 1.38;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__accent {
+    width: 30px;
+    height: 2px;
+    margin-top: 6px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__bio {
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__bio p {
+    font-size: 11px;
+    line-height: 1.48;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__toggle {
+    font-size: 10.5px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__toggle svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__pillars {
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__pillars span {
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__meta {
+    gap: 7px;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__meta-item {
+    gap: 6px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__meta-item > svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__meta dt {
+    font-size: 8px;
+  }
+
+  .state-leader-card--secondary:nth-child(2) .state-leader-card__meta dd {
+    font-size: 9.5px;
+    line-height: 1.3;
   }
 }
 

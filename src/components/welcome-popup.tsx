@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/site-layout";
 
-const MOBILE_POPUP_IMAGE = encodeURI("/web image 2.jpg.jpeg");
+const MOBILE_POPUP_IMAGE = encodeURI("/mobilepopup.jpeg");
 const DESKTOP_POPUP_IMAGE = encodeURI("/web image 2.jpg.jpeg");
 
 export function WelcomePopup() {
