@@ -157,7 +157,7 @@ export function SocialFeedSection({
           </div>
 
           <div className="social-feed-head__actions">
-            <SocialLinks className="social-feed-head__socials" />
+            <SocialLinks className="home-cta__socials" showHandles />
           </div>
         </header>
 
