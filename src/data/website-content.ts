@@ -303,7 +303,7 @@ export const leadershipProfile = {
   generalSecretary: {
     eyebrow: c("State Leadership · Tamil Nadu", "மாநிலத் தலைமை · தமிழ்நாடு"),
     designation: c("GENERAL SECRETARY", "GENERAL SECRETARY · பொதுச்செயலாளர்"),
-    name: c("Nellai Jeeva (Jeeva Gurusamy)", "நெல்லை ஜீவா (ஜீவா குருசாமி)"),
+    name: c("Nellai Jeeva", "நெல்லை ஜீவா"),
     subtitle: c(
       "General Secretary, Latchiya Jananayaka Katchi – Tamil Nadu (லட்சிய ஜனநாயகக் கட்சி தமிழ்நாடு பொதுச்செயலாளர்.)",
       "லட்சிய ஜனநாயகக் கட்சி தமிழ்நாடு பொதுச்செயலாளர்.",
