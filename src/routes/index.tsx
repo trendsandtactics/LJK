@@ -1,16 +1,6 @@
+
 import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  Clapperboard,
-  Code2,
-  Eye,
-  Network,
-  Radio,
-  Scale,
-  ShieldCheck,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { AboutSection } from "@/components/about-section";
@@ -50,27 +40,26 @@ const bannerSlides = [
   },
 ] as const;
 
-const activityIcons: LucideIcon[] = [Radio, Clapperboard, Code2, Network];
-const principleIcons: LucideIcon[] = [ShieldCheck, Scale, Users, Eye];
-
 function HomePage() {
   const { language } = useLanguage();
-  const t = (text: { en: string; ta: string }) => text[language];
+
+  const t = (text: { en: string; ta: string }) =>
+    text[language];
+
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const exploreAction = homeCopy.actions.find((action) => action.to === "/about-us");
-  const joinAction = homeCopy.actions.find((action) => action.to === "/join-it-wing");
-  const keyActivitiesSection = contentPages["/about-us"].sections[1];
-  const principlesSection = contentPages["/ideology"].sections[1];
-  const missionGoalsSection = contentPages["/mission-vision"].sections[2];
-  const exploreActivitiesLabel =
-    contentPages["/about-us"].sections[2]?.actions?.[0]?.label ??
-    exploreAction?.label ??
-    contentPages["/activities"].title;
+  const joinAction = homeCopy.actions.find(
+    (action) => action.to === "/join-it-wing"
+  );
+
+  // Five key goals / values
+  const missionGoalsSection =
+    contentPages["/mission-vision"].sections[2];
 
   useEffect(() => {
     if (isPaused) return;
+
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -79,7 +68,9 @@ function HomePage() {
     }
 
     const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % bannerSlides.length);
+      setActiveSlide(
+        (prev) => (prev + 1) % bannerSlides.length
+      );
     }, 4500);
 
     return () => window.clearInterval(timer);
@@ -87,8 +78,16 @@ function HomePage() {
 
   return (
     <main className="home-page" lang={language}>
-      <section className="home-banner" aria-label={t(homeCopy.heroTitle)}>
-        <h1 className="sr-only">{t(homeCopy.heroTitle)}</h1>
+
+      {/* HERO BANNER */}
+      <section
+        className="home-banner"
+        aria-label={t(homeCopy.heroTitle)}
+      >
+        <h1 className="sr-only">
+          {t(homeCopy.heroTitle)}
+        </h1>
+
         <div
           className="home-banner__stage"
           role="region"
@@ -106,12 +105,16 @@ function HomePage() {
           <div className="home-banner__viewport">
             <div
               className="home-banner__track"
-              style={{ transform: `translate3d(-${activeSlide * 100}%, 0, 0)` }}
+              style={{
+                transform: `translate3d(-${activeSlide * 100}%, 0, 0)`,
+              }}
             >
               {bannerSlides.map((slide, index) => (
                 <div
                   key={slide.src}
-                  className={`home-banner__slide${index === activeSlide ? " is-active" : ""}`}
+                  className={`home-banner__slide${
+                    index === activeSlide ? " is-active" : ""
+                  }`}
                   aria-hidden={index !== activeSlide}
                 >
                   <div className="home-banner__media">
@@ -122,6 +125,7 @@ function HomePage() {
                         width={slide.mobileWidth}
                         height={slide.mobileHeight}
                       />
+
                       <img
                         className="home-banner__image"
                         src={slide.src}
@@ -132,8 +136,13 @@ function HomePage() {
                         decoding="async"
                       />
                     </picture>
+
                     {joinAction && (
-                      <Button asChild size="lg" className="home-banner__join-btn">
+                      <Button
+                        asChild
+                        size="lg"
+                        className="home-banner__join-btn"
+                      >
                         <Link to={joinAction.to}>
                           <span>{t(joinAction.label)}</span>
                           <ArrowRight aria-hidden="true" />
@@ -148,193 +157,134 @@ function HomePage() {
         </div>
       </section>
 
+      {/* ABOUT SECTION */}
       <AboutSection />
 
-      {keyActivitiesSection?.items && (
-        <section className="activities-section" aria-labelledby="home-activities-title">
-          <div className="section-inner">
-            <div className="activities-section__heading">
-              <div className="activities-section__heading-copy">
-                <p className="eyebrow">{t(contentPages["/about-us"].eyebrow)}</p>
-                <h2 id="home-activities-title">{t(keyActivitiesSection.title)}</h2>
-                <p className="activities-section__lead">{t(contentPages["/activities"].lead)}</p>
-              </div>
-              <Link to="/activities" className="text-action">
-                {t(exploreActivitiesLabel)}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="activity-list">
-              {keyActivitiesSection.items.map((item, index) => {
-                const Icon = activityIcons[index] ?? Radio;
-                return (
-                  <article className="activity-item" key={item.title.en}>
-                    <div className="activity-item__head">
-                      <span className="activity-item__icon" aria-hidden="true">
-                        <Icon />
-                      </span>
-                      <span className="activity-item__number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h3>{t(item.title)}</h3>
-                    <p>{t(item.body)}</p>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {principlesSection?.items && (
+      {/* FIVE KEY GOALS / VALUES */}
+      {missionGoalsSection?.listItems && (
         <section
-          className="principles-section"
-          aria-labelledby="home-principles-title"
+          className="mission-section"
+          aria-labelledby="home-mission-title"
+          style={{
+            backgroundImage: "url('/images/our-mission-bg.png')",
+          }}
         >
-          {/* Background artwork */}
-          <div className="principles-section__background" aria-hidden="true" />
+          <div className="mission-section__overlay" />
 
-          <div className="section-inner principles-section__content">
-            {/* Heading */}
-            <header className="principles-section__heading">
-              <div className="principles-section__heading-copy">
-                <p className="principles-section__eyebrow">
-                  <span />
-                  {t(contentPages["/ideology"].eyebrow)}
-                </p>
+          <div className="section-inner mission-section__content">
+            <article className="mission-goals-card mission-goals-card--home">
 
-                <h2 id="home-principles-title">
-                  {t(principlesSection.title)}
-                </h2>
+              <div className="mission-goals-card__top">
+                <div className="mission-goals-card__head">
 
-                <div className="principles-section__title-accent" />
+                  <p className="eyebrow content-page__eyebrow">
+                    {language === "en"
+                      ? "5 Key Values"
+                      : "5 முக்கிய மதிப்புகள்"}
+                  </p>
 
-                <p className="principles-section__lead">
-                  {t(contentPages["/ideology"].lead)}
-                </p>
+                  <h2 id="home-mission-title">
+                    {t(missionGoalsSection.title)}
+                  </h2>
+
+                </div>
+
+                <Link
+                  to="/mission-vision"
+                  className="text-action"
+                >
+                  {t(contentPages["/mission-vision"].title)}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
               </div>
 
-              <Link to="/ideology" className="principles-section__action">
-                <span>{t(contentPages["/ideology"].title)}</span>
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </header>
-
-            {/* Principles */}
-            <div className="principles-grid">
-              {principlesSection.items.map((item, index) => {
-                const Icon = principleIcons[index] ?? ShieldCheck;
-
-                return (
-                  <article className="principle-card" key={item.title.en}>
-                    <div className="principle-card__icon-wrap">
-                      <span className="principle-card__icon" aria-hidden="true">
-                        <Icon />
-                      </span>
-                    </div>
-
-                    <div className="principle-card__body">
-                      <span className="principle-card__number">
-                        {String(index + 1).padStart(2, "0")}
+              <ol className="mission-goals-list">
+                {missionGoalsSection.listItems
+                  .slice(0, 5)
+                  .map((item, idx) => (
+                    <li
+                      className="mission-goals-item"
+                      key={item.en}
+                    >
+                      <span className="mission-goals-item__num">
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
 
-                      <h3>{t(item.title)}</h3>
+                      <p>{t(item)}</p>
+                    </li>
+                  ))}
+              </ol>
 
-                      <p>{t(item.body)}</p>
-                    </div>
-
-                    <span
-                      className="principle-card__corner"
-                      aria-hidden="true"
-                    />
-                  </article>
-                );
-              })}
-            </div>
+            </article>
           </div>
         </section>
       )}
 
-{missionGoalsSection?.listItems && (
-  <section
-    className="mission-section"
-    aria-labelledby="home-mission-title"
-    style={{
-      backgroundImage: "url('/images/our-mission-bg.png')",
-    }}
-  >
-    <div className="mission-section__overlay" />
+      {/* STATE LEADERSHIP */}
+      <StateLeadershipSection
+        id="home-state-leadership"
+        showAction
+      />
 
-    <div className="section-inner mission-section__content">
-      <article className="mission-goals-card mission-goals-card--home">
-
-        <div className="mission-goals-card__top">
-          <div className="mission-goals-card__head">
-            <p className="eyebrow content-page__eyebrow">
-              {language === "en"
-                ? "5 Key Goals"
-                : "5 முக்கிய இலக்குகள்"}
-            </p>
-
-            <h2 id="home-mission-title">
-              {t(missionGoalsSection.title)}
-            </h2>
-          </div>
-
-          <Link to="/mission-vision" className="text-action">
-            {t(contentPages["/mission-vision"].title)}
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </div>
-
-        <ol className="mission-goals-list">
-          {missionGoalsSection.listItems.map((item, idx) => (
-            <li className="mission-goals-item" key={item.en}>
-              <span className="mission-goals-item__num">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-
-              <p>{t(item)}</p>
-            </li>
-          ))}
-        </ol>
-
-      </article>
-    </div>
-  </section>
-)}
-
-
-      <StateLeadershipSection id="home-state-leadership" showAction />
-
+      {/* SOCIAL MEDIA FEED */}
       <SocialFeedSection />
 
-      <section className="connect-section home-cta" aria-labelledby="home-cta-title">
+      {/* CONNECT / CTA SECTION */}
+      <section
+        className="connect-section home-cta"
+        aria-labelledby="home-cta-title"
+      >
         <div className="section-inner connect-section__inner">
+
           <div className="connect-section__copy">
-            <p className="eyebrow">{t(contentPages["/digital-connect"].eyebrow)}</p>
-            <h2 id="home-cta-title">{t(homeCopy.introTitle)}</h2>
-            <p className="home-cta__body">{t(homeCopy.ctaBody)}</p>
-            <SocialLinks className="home-cta__socials" showHandles />
+
+            <p className="eyebrow">
+              {t(contentPages["/digital-connect"].eyebrow)}
+            </p>
+
+            <h2 id="home-cta-title">
+              {t(homeCopy.introTitle)}
+            </h2>
+
+            <p className="home-cta__body">
+              {t(homeCopy.ctaBody)}
+            </p>
+
+            <SocialLinks
+              className="home-cta__socials"
+              showHandles
+            />
+
           </div>
+
           <div className="home-cta__actions">
             {homeCopy.actions.map((action, index) => (
               <Button
                 key={action.to}
                 asChild
-                variant={index === 0 ? "secondary" : "outline"}
+                variant={
+                  index === 0
+                    ? "secondary"
+                    : "outline"
+                }
                 size="lg"
-                className={index === 0 ? "cta-btn-primary" : "cta-btn-outline"}
+                className={
+                  index === 0
+                    ? "cta-btn-primary"
+                    : "cta-btn-outline"
+                }
               >
                 <Link to={action.to}>
-                  {t(action.label)} <ArrowRight aria-hidden="true" />
+                  {t(action.label)}
+                  <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             ))}
           </div>
+
         </div>
       </section>
+
     </main>
   );
 }
