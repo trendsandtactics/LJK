@@ -37,7 +37,7 @@ export const Route = createFileRoute("/")({
 
 const bannerSlides = [
   {
-    src: "/web image 1.jpg.jpeg",
+    src: "/Ljktamilnaduhomebanner1.png",
     mobileSrc: "/mobilehero.jpeg",
     width: 1671,
     height: 941,
